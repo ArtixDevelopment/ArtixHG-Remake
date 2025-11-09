@@ -1,0 +1,96 @@
+prefix: "&bArtix&fHG"
+
+general:
+  no-permission: "&cVocê não tem permissão para executar este comando!"
+  player-not-found: "&cJogador não encontrado!"
+  invalid-arguments: "&cArgumentos inválidos! Use: {usage}"
+  command-disabled: "&cEste comando está desabilitado!"
+  server-closing: "&cO servidor foi fechado!\n\n&cJá voltamos, aguarde!"
+
+game:
+  starting:
+    minutes: "&eA partida irá iniciar em &b{time} minutos"
+    minute: "&eA partida irá iniciar em &b{time} minuto."
+    seconds: "&eA partida irá iniciar em &b{time} segundos."
+    second: "&eA partida irá iniciar em &b{time} segundo."
+    started: "&aO torneio iniciou."
+    restart-timer: "&cO timer foi reiniciado por falta de jogadores."
+    min-players: 3
+  
+  invincibility:
+    minutes: "&cA Invencibilidade irá acabar em {time} minutos."
+    minute: "&cA Invencibilidade irá acabar em {time} minuto."
+    seconds: "&cA Invencibilidade irá acabar em {time} segundos."
+    second: "&cA Invencibilidade irá acabar em {time} segundo."
+    ended: "&cA Invencibilidade acabou!"
+  
+  feast:
+    created: "&aUm feast foi criado!"
+    minifeast-created: "&aUm minifeast foi criado!"
+    final-arena-warning: "&cArena final gerada em 5 minutos!"
+    final-arena-created: "&aA arena final foi gerada!"
+
+chat:
+  disabled: "&cO chat está desabilitado!"
+  spam: "&cEstá pensando que é o Eminem?"
+  blocked-command: "&cEste comando está bloqueado!"
+
+kit:
+  selected: "&aKit {kit} selecionado!"
+  already-selected: "&cVocê já selecionou este kit!"
+  not-found: "&cKit não encontrado!"
+  cooldown: "&cVocê está em cooldown, aguarde {time} segundos para usar!"
+  no-kit: "Nenhum"
+  toggle-on: "&aKits habilitados!"
+  toggle-off: "&cKits desabilitados!"
+
+spectator:
+  enabled: "&aModo espectador ativado!"
+  disabled: "&cModo espectador desativado!"
+  players-menu: "&aJogadores"
+
+player:
+  joined: "&a{player} entrou na partida!"
+  quit: "&c{player} saiu da partida!"
+  welcome: "&fSeja bem vindo ao servidor!"
+  site: "&aloja.artixdevelopment.com"
+
+admin:
+  warn-format: "&7[{message}&7]"
+  build-enabled: "&aModo build ativado!"
+  build-disabled: "&cModo build desativado!"
+  pvp-enabled: "&aPvP ativado!"
+  pvp-disabled: "&cPvP desativado!"
+  damage-enabled: "&aDano ativado!"
+  damage-disabled: "&cDano desativado!"
+  pickup-enabled: "&aPickup ativado!"
+  pickup-disabled: "&cPickup desativado!"
+
+rank:
+  upgraded: "&cVocê upou para o rank: {rank}"
+  symbols:
+    unranked: "&f-"
+    primary: "&a☰"
+    advanced: "&e☲"
+    expert: "&1☷"
+    silver: "&7✶"
+    gold: "&e✶"
+    diamond: "&b✦"
+    elite: "&5✹"
+    master: "&6✫"
+    legendary: "&4✪"
+
+tell:
+  usage: "&cUtilize: /tell (nick) (mensagem) ou /tell (on|off)"
+  enabled: "&aSeu tell foi ativado!"
+  already-enabled: "&cSeu tell já está ativado!"
+  disabled: "&cSeu tell foi desativado!"
+  already-disabled: "&cSeu tell já está desativado!"
+  sent: "&7[Você -> {player}] {message}"
+  received: "&7[{player} -> Você] {message}"
+  offline: "&cJogador offline!"
+
+autobroadcast:
+  - "&b&lARTIXHG &7» &aVisite nossa loja: {site}"
+  - "&b&lARTIXHG &7» &aUse /kit para selecionar seu kit!"
+
