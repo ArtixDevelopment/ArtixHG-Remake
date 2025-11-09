@@ -23,20 +23,29 @@ public class cmdPrision implements CommandExecutor {
                }
 
                if (args.length == 1) {
-                  Player target = Bukkit.getPlayerExact(args[0]);
-                  if (target != null) {
-                     target.getLocation().add(0.0D, 13.0D, 0.0D).getBlock().setType(Material.BEDROCK);
-                     target.getLocation().add(0.0D, 11.0D, 1.0D).getBlock().setType(Material.BEDROCK);
-                     target.getLocation().add(1.0D, 11.0D, 0.0D).getBlock().setType(Material.BEDROCK);
-                     target.getLocation().add(0.0D, 11.0D, -1.0D).getBlock().setType(Material.BEDROCK);
-                     target.getLocation().add(-1.0D, 11.0D, 0.0D).getBlock().setType(Material.BEDROCK);
-                     target.getLocation().add(0.0D, 10.0D, 0.0D).getBlock().setType(Material.BEDROCK);
-                     target.teleport(target.getLocation().add(0.0D, 11.0D, -0.05D));
-                     player.sendMessage("§aVocê prendeu o jogador: " + target.getName());
-                     Manager.getInstance().sendWarn(player, "O " + player.getName() + " prendeu " + target.getName() + "!");
-                  } else {
-                     player.sendMessage("§cEste jogador não foi encontrado!");
+                  if (args[0] == null || args[0].isEmpty() || args[0].length() > 16) {
+                     player.sendMessage("§cNome de jogador inválido!");
+                     return true;
                   }
+                  Player target = Bukkit.getPlayerExact(args[0]);
+                  if (target == null) {
+                     player.sendMessage("§cEste jogador não foi encontrado!");
+                     return true;
+                  }
+                  if (target == player) {
+                     player.sendMessage("§cVocê não pode prender a si mesmo!");
+                     return true;
+                  }
+                  
+                  target.getLocation().add(0.0D, 13.0D, 0.0D).getBlock().setType(Material.BEDROCK);
+                  target.getLocation().add(0.0D, 11.0D, 1.0D).getBlock().setType(Material.BEDROCK);
+                  target.getLocation().add(1.0D, 11.0D, 0.0D).getBlock().setType(Material.BEDROCK);
+                  target.getLocation().add(0.0D, 11.0D, -1.0D).getBlock().setType(Material.BEDROCK);
+                  target.getLocation().add(-1.0D, 11.0D, 0.0D).getBlock().setType(Material.BEDROCK);
+                  target.getLocation().add(0.0D, 10.0D, 0.0D).getBlock().setType(Material.BEDROCK);
+                  target.teleport(target.getLocation().add(0.0D, 11.0D, -0.05D));
+                  player.sendMessage("§aVocê prendeu o jogador: " + target.getName());
+                  Manager.getInstance().sendWarn(player, "O " + player.getName() + " prendeu " + target.getName() + "!");
                }
             } else {
                player.sendMessage("§cSem permissão!");

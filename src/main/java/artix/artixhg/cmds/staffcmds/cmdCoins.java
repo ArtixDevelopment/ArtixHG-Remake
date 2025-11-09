@@ -54,55 +54,74 @@ public class cmdCoins implements CommandExecutor {
                if (args[0].equalsIgnoreCase("set")) {
                   if (player.hasPermission(Permission.getInstance().COINS)) {
                      try {
-                        coins = Integer.valueOf(args[2]);
-                        target_player = Bukkit.getPlayerExact(args[1]);
-                        if (target_player != null) {
-                           if (args[2].contains("-")) {
-                              player.sendMessage("§cUtilize apenas números!");
-                              return true;
-                           }
-
-                           StatsAPI.getInstance().addCoins(target_player, coins);
-                           player.sendMessage("§cVocê deu: " + coins + " coins para: " + target_player.getName() + ".");
-                           target_player.sendMessage("§aVocê recebeu: " + coins + " coins de: " + player.getName());
-                           Manager.getInstance().sendWarn(player, "O " + player.getName() + " setou coins na conta de " + target_player.getName() + "!");
-                        } else {
-                           player.sendMessage("§cO jogador não foi encontrado!");
+                        coins = Integer.parseInt(args[2]);
+                        if (coins < 0) {
+                           player.sendMessage("§cA quantidade deve ser um número positivo!");
+                           return true;
                         }
-                     } catch (Exception var9) {
-                        player.sendMessage("§cUtilize apenas números!");
+                        if (coins > 1000000) {
+                           player.sendMessage("§cA quantidade máxima é 1.000.000!");
+                           return true;
+                        }
+                        target_player = Bukkit.getPlayerExact(args[1]);
+                        if (target_player == null) {
+                           player.sendMessage("§cO jogador não foi encontrado!");
+                           return true;
+                        }
+                        if (args[1] == null || args[1].isEmpty() || args[1].length() > 16) {
+                           player.sendMessage("§cNome de jogador inválido!");
+                           return true;
+                        }
+
+                        StatsAPI.getInstance().addCoins(target_player, coins);
+                        player.sendMessage("§cVocê deu: " + coins + " coins para: " + target_player.getName() + ".");
+                        target_player.sendMessage("§aVocê recebeu: " + coins + " coins de: " + player.getName());
+                        Manager.getInstance().sendWarn(player, "O " + player.getName() + " setou coins na conta de " + target_player.getName() + "!");
+                     } catch (NumberFormatException e) {
+                        player.sendMessage("§cUtilize apenas números válidos!");
+                     } catch (Exception e) {
+                        player.sendMessage("§cOcorreu um erro: " + e.getMessage());
                      }
                   } else {
                      player.sendMessage("§cSem permissão!");
                   }
                } else if (args[0].equalsIgnoreCase("donate")) {
                   try {
-                     coins = Integer.valueOf(args[2]);
-                     target_player = Bukkit.getPlayerExact(args[1]);
-                     if (target_player != null) {
-                        if (target_player == player) {
-                           player.sendMessage("§cVocê não pode donate coins para si mesmo!");
-                           return true;
-                        }
-
-                        if (args[2].contains("-")) {
-                           player.sendMessage("§cUtilize apenas números!");
-                           return true;
-                        }
-
-                        if (StatsAPI.getInstance().getCoins(player) >= coins) {
-                           StatsAPI.getInstance().addCoins(target_player, coins);
-                           StatsAPI.getInstance().removeCoins(player, coins);
-                           player.sendMessage("§cVocê deu: " + coins + " coins para: " + target_player.getName() + ".");
-                           target_player.sendMessage("§aVocê recebeu: " + coins + " coins de: " + player.getName());
-                        } else {
-                           player.sendMessage("§cVocê não tem coins suficientes!");
-                        }
-                     } else {
-                        player.sendMessage("§cO jogador não foi encontrado!");
+                     coins = Integer.parseInt(args[2]);
+                     if (coins <= 0) {
+                        player.sendMessage("§cA quantidade deve ser um número positivo!");
+                        return true;
                      }
-                  } catch (Exception var8) {
-                     player.sendMessage("§cUtilize apenas números!");
+                     if (coins > 1000000) {
+                        player.sendMessage("§cA quantidade máxima é 1.000.000!");
+                        return true;
+                     }
+                     target_player = Bukkit.getPlayerExact(args[1]);
+                     if (target_player == null) {
+                        player.sendMessage("§cO jogador não foi encontrado!");
+                        return true;
+                     }
+                     if (target_player == player) {
+                        player.sendMessage("§cVocê não pode doar coins para si mesmo!");
+                        return true;
+                     }
+                     if (args[1] == null || args[1].isEmpty() || args[1].length() > 16) {
+                        player.sendMessage("§cNome de jogador inválido!");
+                        return true;
+                     }
+
+                     if (StatsAPI.getInstance().getCoins(player) >= coins) {
+                        StatsAPI.getInstance().addCoins(target_player, coins);
+                        StatsAPI.getInstance().removeCoins(player, coins);
+                        player.sendMessage("§cVocê deu: " + coins + " coins para: " + target_player.getName() + ".");
+                        target_player.sendMessage("§aVocê recebeu: " + coins + " coins de: " + player.getName());
+                     } else {
+                        player.sendMessage("§cVocê não tem coins suficientes!");
+                     }
+                  } catch (NumberFormatException e) {
+                     player.sendMessage("§cUtilize apenas números válidos!");
+                  } catch (Exception e) {
+                     player.sendMessage("§cOcorreu um erro: " + e.getMessage());
                   }
                } else {
                   if (player.hasPermission(Permission.getInstance().COINS)) {

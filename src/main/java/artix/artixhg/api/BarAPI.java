@@ -1,11 +1,13 @@
 package artix.artixhg.api;
 
 import java.util.HashMap;
+import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class BarAPI implements Listener {
@@ -45,8 +47,11 @@ public class BarAPI implements Listener {
 
          // Simple implementation using action bar
          player.sendMessage("§f" + message);
-      } catch (Exception var5) {
-         var5.printStackTrace();
+      } catch (Exception e) {
+         if (plugin instanceof JavaPlugin) {
+            ((JavaPlugin) plugin).getLogger().severe("Failed to set bar name for " + player.getName() + ": " + e.getMessage());
+            ((JavaPlugin) plugin).getLogger().log(Level.SEVERE, "BarAPI error", e);
+         }
       }
    }
 }

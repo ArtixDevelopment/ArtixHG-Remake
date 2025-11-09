@@ -147,7 +147,7 @@ public class Main extends JavaPlugin {
             getLogger().info("ArtixHG has been enabled successfully!");
         } catch (Exception e) {
             getLogger().severe("Failed to enable plugin: " + e.getMessage());
-            e.printStackTrace();
+            getLogger().log(java.util.logging.Level.SEVERE, "Plugin enable error", e);
             Bukkit.getPluginManager().disablePlugin(this);
         }
     }

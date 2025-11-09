@@ -20,10 +20,16 @@ public class cmdBug implements CommandExecutor {
                   return true;
                }
 
-               String reason = "";
-
-               for(int i = 1; i < args.length; ++i) {
-                  reason = reason + args[i] + " ";
+               StringBuilder reasonBuilder = new StringBuilder();
+               for(int i = 0; i < args.length; ++i) {
+                  if (i > 0) reasonBuilder.append(" ");
+                  reasonBuilder.append(args[i]);
+               }
+               String reason = reasonBuilder.toString().trim();
+               
+               if (reason.isEmpty() || reason.length() > 500) {
+                  player.sendMessage("§cO bug reportado deve ter entre 1 e 500 caracteres.");
+                  return true;
                }
 
                player.sendMessage("§aVocê reportou o bug: " + reason + ", em breve será corrijido!");

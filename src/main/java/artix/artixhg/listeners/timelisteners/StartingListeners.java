@@ -343,7 +343,8 @@ public class StartingListeners implements Listener {
          footerField.setAccessible(true);
          footerField.set(packet, bottom);
       } catch (Exception ex) {
-         ex.printStackTrace();
+         Main.getPlugin().getLogger().warning("Failed to set packet footer via reflection: " + ex.getMessage());
+         Main.getPlugin().getLogger().log(java.util.logging.Level.WARNING, "Packet reflection error", ex);
       }
       connect.sendPacket(packet);
    }

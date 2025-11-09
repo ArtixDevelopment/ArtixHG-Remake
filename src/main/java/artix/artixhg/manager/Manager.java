@@ -227,24 +227,19 @@ public class Manager {
 
    protected void copiarConfig(InputStream i, File config) {
       if (i == null) {
-         return; // Skip if resource doesn't exist
+         return;
       }
       
-      try {
-         OutputStream out = new FileOutputStream(config);
+      try (InputStream input = i; OutputStream out = new FileOutputStream(config)) {
          byte[] buf = new byte[710];
-
          int len;
-         while((len = i.read(buf)) > 0) {
+         while((len = input.read(buf)) > 0) {
             out.write(buf, 0, len);
          }
-
-         out.close();
-         i.close();
-      } catch (Exception var6) {
-         var6.printStackTrace();
+      } catch (IOException e) {
+         Main.getPlugin().getLogger().severe("Failed to copy config file: " + e.getMessage());
+         Main.getPlugin().getLogger().log(java.util.logging.Level.SEVERE, "Config copy error", e);
       }
-
    }
 
    public void firework(Player p) {

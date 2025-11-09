@@ -32,12 +32,17 @@ public class ConfigAPI {
                 file.getParentFile().mkdirs();
                 InputStream defaultStream = Main.getPlugin().getResource(name + ".yml");
                 if (defaultStream != null) {
-                    Files.copy(defaultStream, file.toPath());
+                    try {
+                        Files.copy(defaultStream, file.toPath());
+                    } finally {
+                        defaultStream.close();
+                    }
                 } else {
                     file.createNewFile();
                 }
             } catch (IOException e) {
                 Main.getPlugin().getLogger().severe("Failed to create " + name + ".yml: " + e.getMessage());
+                Main.getPlugin().getLogger().log(java.util.logging.Level.SEVERE, "Config creation error", e);
             }
         }
         configFiles.put(name, file);
@@ -71,6 +76,7 @@ public class ConfigAPI {
                 configs.get(name).save(configFiles.get(name));
             } catch (IOException e) {
                 Main.getPlugin().getLogger().severe("Failed to save " + name + ".yml: " + e.getMessage());
+                Main.getPlugin().getLogger().log(java.util.logging.Level.SEVERE, "Config save error", e);
             }
         }
     }
@@ -87,13 +93,24 @@ public class ConfigAPI {
         return getConfig("messages");
     }
 
-    public void setConfig(String string, FileConfiguration stats) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'setConfig'");
+    public void setConfig(String name, FileConfiguration config) {
+        if (name == null || name.isEmpty()) {
+            Main.getPlugin().getLogger().warning("Invalid config name for setConfig");
+            return;
+        }
+        configs.put(name, config);
+        if (!configFiles.containsKey(name)) {
+            File file = new File(Main.getPlugin().getDataFolder(), name + ".yml");
+            configFiles.put(name, file);
+        }
     }
 
-    public void save(String string, FileConfiguration stats) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'save'");
+    public void save(String name, FileConfiguration config) {
+        if (name == null || name.isEmpty()) {
+            Main.getPlugin().getLogger().warning("Invalid config name for save");
+            return;
+        }
+        setConfig(name, config);
+        saveConfig(name);
     }
 }
