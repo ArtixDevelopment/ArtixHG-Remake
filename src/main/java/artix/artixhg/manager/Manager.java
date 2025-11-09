@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Random;
 import artix.artixhg.api.KitAPI;
+import artix.artixhg.api.PlayerAPI;
 import artix.artixhg.api.StatsAPI;
 import artix.artixhg.jnbt.DataException;
 import artix.artixhg.principal.Main;
@@ -82,7 +83,7 @@ public class Manager {
       Main plugin = Main.getPlugin();
       if (plugin != null && plugin.getConfig().getBoolean("Coliseu")) {
          try {
-            Schematic s = Schematic.getInstance().carregarSchematics(new File(plugin.getDataFolder(), "coliseu.schematic"));
+            Schematic s = Schematic.getInstance().carregarSchematics(new File(plugin.getDataFolder(), "schematics/coliseu.schematic"));
             Schematic.getInstance().generateSchematic((World)plugin.getServer().getWorlds().get(0), new Location((World)plugin.getServer().getWorlds().get(0), -27.5D, 200.0D, -27.5D), s, this.coliseu);
          } catch (DataException | IOException var2) {
          }
@@ -130,56 +131,94 @@ public class Manager {
    }
 
    public void checkWin() {
-      // Win check removed - simplified
+      if (Main.state != StateEnum.GAME) {
+         return;
+      }
+      
+      java.util.List<Player> alivePlayers = new java.util.ArrayList<>();
+      for (Player player : Bukkit.getOnlinePlayers()) {
+         if (PlayerAPI.getInstance().hasPlayer(player) && !player.hasPermission(Permission.getInstance().SPECT)) {
+            alivePlayers.add(player);
+         }
+      }
+      
+      if (alivePlayers.size() == 1) {
+         Player winner = alivePlayers.get(0);
+         giveWinRewards(winner);
+         StatsAPI.getInstance().addWins(winner, 1);
+         updateRank(winner);
+         
+         Bukkit.broadcastMessage("§a§l" + winner.getName() + " §a§lGANHOU A PARTIDA!");
+         endTimer();
+      } else if (alivePlayers.size() == 0) {
+         endTimer();
+      }
+   }
+   
+   private void giveWinRewards(Player winner) {
+      org.bukkit.configuration.file.FileConfiguration config = Main.getPlugin().getConfig();
+      int coins = config.getInt("ranks.rewards.win.coins", 100);
+      StatsAPI.getInstance().addCoins(winner, coins);
+      
+      String message = config.getString("ranks.rewards.win.message", "&aVocê ganhou a partida! &e+{coins} coins");
+      message = message.replace("{coins}", String.valueOf(coins));
+      winner.sendMessage(org.bukkit.ChatColor.translateAlternateColorCodes('&', message));
+   }
+   
+   public void giveKillReward(Player killer) {
+      org.bukkit.configuration.file.FileConfiguration config = Main.getPlugin().getConfig();
+      int coins = config.getInt("ranks.rewards.kill.coins", 5);
+      StatsAPI.getInstance().addCoins(killer, coins);
+      
+      String message = config.getString("ranks.rewards.kill.message", "&aKill! &e+{coins} coins");
+      message = message.replace("{coins}", String.valueOf(coins));
+      killer.sendMessage(org.bukkit.ChatColor.translateAlternateColorCodes('&', message));
    }
 
    public void setupConfigs() {
-      File file = new File(Main.getPlugin().getDataFolder(), "coliseu.schematic");
-      if (!file.exists()) {
-         file.getParentFile().mkdirs();
-         this.copiarConfig(Main.getPlugin().getResource("coliseu.schematic"), file);
+      File schematicsFolder = new File(Main.getPlugin().getDataFolder(), "schematics");
+      if (!schematicsFolder.exists()) {
+         schematicsFolder.mkdirs();
       }
 
-      file = new File(Main.getPlugin().getDataFolder(), "feast.schematic");
+      File file = new File(schematicsFolder, "coliseu.schematic");
       if (!file.exists()) {
-         file.getParentFile().mkdirs();
-         this.copiarConfig(Main.getPlugin().getResource("feast.schematic"), file);
+         this.copiarConfig(Main.getPlugin().getResource("schematics/coliseu.schematic"), file);
       }
 
-      file = new File(Main.getPlugin().getDataFolder(), "minifeast.schematic");
+      file = new File(schematicsFolder, "feast.schematic");
       if (!file.exists()) {
-         file.getParentFile().mkdirs();
-         this.copiarConfig(Main.getPlugin().getResource("minifeast.schematic"), file);
+         this.copiarConfig(Main.getPlugin().getResource("schematics/feast.schematic"), file);
       }
 
-      file = new File(Main.getPlugin().getDataFolder(), "bolo.png");
+      file = new File(schematicsFolder, "minifeast.schematic");
       if (!file.exists()) {
-         file.getParentFile().mkdirs();
-         this.copiarConfig(Main.getPlugin().getResource("bolo.png"), file);
+         this.copiarConfig(Main.getPlugin().getResource("schematics/minifeast.schematic"), file);
       }
 
-      file = new File(Main.getPlugin().getDataFolder(), "arenapequena.schematic");
+      file = new File(schematicsFolder, "bolo.png");
       if (!file.exists()) {
-         file.getParentFile().mkdirs();
-         this.copiarConfig(Main.getPlugin().getResource("arenapequena.schematic"), file);
+         this.copiarConfig(Main.getPlugin().getResource("schematics/bolo.png"), file);
       }
 
-      file = new File(Main.getPlugin().getDataFolder(), "arenamedia.schematic");
+      file = new File(schematicsFolder, "arenapequena.schematic");
       if (!file.exists()) {
-         file.getParentFile().mkdirs();
-         this.copiarConfig(Main.getPlugin().getResource("arenamedia.schematic"), file);
+         this.copiarConfig(Main.getPlugin().getResource("schematics/arenapequena.schematic"), file);
       }
 
-      file = new File(Main.getPlugin().getDataFolder(), "arenagrande.schematic");
+      file = new File(schematicsFolder, "arenamedia.schematic");
       if (!file.exists()) {
-         file.getParentFile().mkdirs();
-         this.copiarConfig(Main.getPlugin().getResource("arenagrande.schematic"), file);
+         this.copiarConfig(Main.getPlugin().getResource("schematics/arenamedia.schematic"), file);
       }
 
-      file = new File(Main.getPlugin().getDataFolder(), "arenaextrema.schematic");
+      file = new File(schematicsFolder, "arenagrande.schematic");
       if (!file.exists()) {
-         file.getParentFile().mkdirs();
-         this.copiarConfig(Main.getPlugin().getResource("arenaextrema.schematic"), file);
+         this.copiarConfig(Main.getPlugin().getResource("schematics/arenagrande.schematic"), file);
+      }
+
+      file = new File(schematicsFolder, "arenaextrema.schematic");
+      if (!file.exists()) {
+         this.copiarConfig(Main.getPlugin().getResource("schematics/arenaextrema.schematic"), file);
       }
 
    }
@@ -463,38 +502,34 @@ public class Manager {
       }
       
       StatsAPI statsAPI = StatsAPI.getInstance();
-      String ranking = statsAPI.getRank(player);
+      String currentRank = statsAPI.getRank(player);
       int kills = statsAPI.getKills(player);
+      int wins = statsAPI.getWins(player);
       
       artix.artixhg.api.MessagesAPI messages = artix.artixhg.api.MessagesAPI.getInstance();
+      org.bukkit.configuration.file.FileConfiguration config = Main.getPlugin().getConfig();
       
-      if (kills >= 1000 && "Master".equals(ranking)) {
-         statsAPI.setRank(player, "Legendary");
-         messages.sendMessage(player, "rank.upgraded", "{rank}", "Legendary");
-      } else if (kills >= 600 && "Elite".equals(ranking)) {
-         statsAPI.setRank(player, "Master");
-         messages.sendMessage(player, "rank.upgraded", "{rank}", "Master");
-      } else if (kills >= 500 && "Diamond".equals(ranking)) {
-         statsAPI.setRank(player, "Elite");
-         messages.sendMessage(player, "rank.upgraded", "{rank}", "Elite");
-      } else if (kills >= 400 && "Gold".equals(ranking)) {
-         statsAPI.setRank(player, "Diamond");
-         messages.sendMessage(player, "rank.upgraded", "{rank}", "Diamond");
-      } else if (kills >= 300 && "Silver".equals(ranking)) {
-         statsAPI.setRank(player, "Gold");
-         messages.sendMessage(player, "rank.upgraded", "{rank}", "Gold");
-      } else if (kills >= 200 && "Expert".equals(ranking)) {
-         statsAPI.setRank(player, "Silver");
-         messages.sendMessage(player, "rank.upgraded", "{rank}", "Silver");
-      } else if (kills >= 150 && "Advanced".equals(ranking)) {
-         statsAPI.setRank(player, "Expert");
-         messages.sendMessage(player, "rank.upgraded", "{rank}", "Expert");
-      } else if (kills >= 100 && "Primary".equals(ranking)) {
-         statsAPI.setRank(player, "Advanced");
-         messages.sendMessage(player, "rank.upgraded", "{rank}", "Advanced");
-      } else if (kills >= 50 && "Unranked".equals(ranking)) {
-         statsAPI.setRank(player, "Primary");
-         messages.sendMessage(player, "rank.upgraded", "{rank}", "Primary");
+      String[] ranks = {"Unranked", "Primary", "Advanced", "Expert", "Silver", "Gold", "Diamond", "Elite", "Master", "Legendary"};
+      
+      for (int i = ranks.length - 1; i > 0; i--) {
+         String rank = ranks[i];
+         String previousRank = ranks[i - 1];
+         
+         if (currentRank.equals(previousRank)) {
+            int requiredKills = config.getInt("ranks.requirements." + rank.toLowerCase() + ".kills", 0);
+            int requiredWins = config.getInt("ranks.requirements." + rank.toLowerCase() + ".wins", 0);
+            
+            if (kills >= requiredKills && wins >= requiredWins) {
+               statsAPI.setRank(player, rank);
+               int rewardCoins = config.getInt("ranks.rewards.rank-upgrade.coins", 50);
+               statsAPI.addCoins(player, rewardCoins);
+               String message = config.getString("ranks.rewards.rank-upgrade.message", "&aVocê subiu de rank! &e+{coins} coins");
+               message = message.replace("{rank}", rank).replace("{coins}", String.valueOf(rewardCoins));
+               player.sendMessage(org.bukkit.ChatColor.translateAlternateColorCodes('&', message));
+               messages.sendMessage(player, "rank.upgraded", "{rank}", rank);
+               break;
+            }
+         }
       }
    }
 

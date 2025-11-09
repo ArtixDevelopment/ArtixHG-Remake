@@ -225,7 +225,7 @@ public class Countdown {
                try {
                   Main plugin = Main.getPlugin();
                   if (plugin != null) {
-                     Schematic schematic = Schematic.getInstance().carregarSchematics(new File(plugin.getDataFolder(), "arenagrande.schematic"));
+                     Schematic schematic = Schematic.getInstance().carregarSchematics(new File(plugin.getDataFolder(), "schematics/arenagrande.schematic"));
                      Schematic.getInstance().generateSchematic((World)Bukkit.getWorlds().get(0), locationx, schematic, arenagrande);
                      Player[] var13 = Bukkit.getOnlinePlayers().toArray(new Player[0]);
                      int var12 = var13.length;

@@ -8,7 +8,6 @@ import artix.artixhg.principal.Main;
 import artix.artixhg.principal.StateEnum;
 import artix.artixhg.utils.Countdown;
 import artix.artixhg.utils.Permission;
-import net.minecraft.server.v1_8_R3.*;
 import net.minecraft.server.v1_8_R3.IChatBaseComponent;
 import net.minecraft.server.v1_8_R3.PlayerConnection;
 import net.minecraft.server.v1_8_R3.PacketPlayOutPlayerListHeaderFooter;
@@ -135,24 +134,7 @@ public class StartingListeners implements Listener {
    @EventHandler
    protected void onPlayerChat(AsyncPlayerChatEvent e) {
       final Player p = e.getPlayer();
-      String message = e.getMessage().replace("%", ".");
-      if (p.hasPermission("artixhg.cmd.sc")) {
-         Player[] var7;
-         int var6 = (var7 = Bukkit.getOnlinePlayers().toArray(new Player[0])).length;
-
-         for(int var5 = 0; var5 < var6; ++var5) {
-            Player all = var7[var5];
-            if (all.hasPermission(Permission.getInstance().ADMIN)) {
-               if (message.length() > 1) {
-                  all.sendMessage("§e§lSC §7| " + p.getDisplayName() + " §f» §7§o" + message);
-               } else {
-                  all.sendMessage("§e§lSC §7| " + p.getDisplayName() + " §f» §7§o" + message);
-               }
-            }
-         }
-
-         e.setCancelled(true);
-      } else if (!Main.getPlugin().chat && !p.hasPermission(Permission.getInstance().ADMIN)) {
+      if (!Main.getPlugin().chat && !p.hasPermission(Permission.getInstance().ADMIN)) {
          p.sendMessage("§cO bete-papo está desabilitado!");
          e.setCancelled(true);
       } else {

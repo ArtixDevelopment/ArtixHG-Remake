@@ -86,7 +86,7 @@ public class EndListeners implements Listener {
             map.drawText(30, 10, MinecraftFont.Font, "Parabéns");
             map.drawText(30, 20, MinecraftFont.Font, player.getName());
             map.drawText(30, 30, MinecraftFont.Font, "Você venceu!");
-            map.drawImage(15, 42, (new ImageIcon(Main.getPlugin().getDataFolder().getPath() + "/bolo.png")).getImage());
+            map.drawImage(15, 42, (new ImageIcon(Main.getPlugin().getDataFolder().getPath() + "/schematics/bolo.png")).getImage());
          }
       });
    }

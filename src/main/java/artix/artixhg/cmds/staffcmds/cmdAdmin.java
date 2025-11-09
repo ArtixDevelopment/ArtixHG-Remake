@@ -74,7 +74,6 @@ public class cmdAdmin implements CommandExecutor, Listener {
                   }
 
                   PlayerAPI.getInstance().addPlayer(player);
-                  PlayerAPI.getInstance().removeSc(player);
                   player.setGameMode(GameMode.SURVIVAL);
                   player.getInventory().setContents((ItemStack[])this.player_items.get(player));
                   player.getInventory().setArmorContents((ItemStack[])this.player_armor.get(player));

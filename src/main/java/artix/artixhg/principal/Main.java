@@ -32,14 +32,11 @@ import artix.artixhg.cmds.staffcmds.cmdBug;
 import artix.artixhg.cmds.staffcmds.cmdBuild;
 import artix.artixhg.cmds.staffcmds.cmdCoins;
 import artix.artixhg.cmds.staffcmds.cmdEvento;
-import artix.artixhg.cmds.staffcmds.cmdGm;
 import artix.artixhg.cmds.staffcmds.cmdInvsee;
 import artix.artixhg.cmds.staffcmds.cmdKitready;
 import artix.artixhg.cmds.staffcmds.cmdPrision;
-import artix.artixhg.cmds.staffcmds.cmdSc;
 import artix.artixhg.cmds.staffcmds.cmdStart;
 import artix.artixhg.cmds.staffcmds.cmdTempo;
-import artix.artixhg.cmds.staffcmds.cmdTp;
 import artix.artixhg.inventorys.InventoryKit;
 import artix.artixhg.inventorys.InventoryKit2;
 import artix.artixhg.kits.AchillesAndAnchorKit;
@@ -220,7 +217,6 @@ public class Main extends JavaPlugin {
         registerCommand("kitready", new cmdKitready());
         registerCommand("prision", new cmdPrision());
         registerCommand("iniciar", new cmdStart());
-        registerCommand("report", new cmdReport());
         registerCommand("invsee", new cmdInvsee());
         registerCommand("pickup", new cmdPickup());
         registerCommand("reportbug", new cmdBug());
@@ -232,28 +228,17 @@ public class Main extends JavaPlugin {
         registerCommand("feast", new cmdFeast());
         registerCommand("specs", new cmdSpect());
         registerCommand("setip", new cmdSetip());
-        registerCommand("score", new cmdScore());
         registerCommand("tempo", new cmdTempo());
         registerCommand("tfake", new cmdFake());
-        registerCommand("tell", new cmdTell());
         registerCommand("fake", new cmdFake());
         registerCommand("rank", new cmdRank());
         registerCommand("dano", new cmdDano());
         registerCommand("loja", new cmdLoja());
         registerCommand("info", new cmdInfo());
         registerCommand("kit2", new cmdKit2());
-        registerCommand("ping", new cmdPing());
         registerCommand("skit", new cmdSKit());
-        registerCommand("tphere", new cmdTp());
-        registerCommand("tpall", new cmdTp());
         registerCommand("kit", new cmdKit());
         registerCommand("pvp", new cmdPvP());
-        registerCommand("fly", new cmdFly());
-        registerCommand("r", new cmdTell());
-        registerCommand("ir", new cmdIr());
-        registerCommand("sc", new cmdSc());
-        registerCommand("tp", new cmdTp());
-        registerCommand("gm", new cmdGm());
     }
 
     private void registerCommand(String name, org.bukkit.command.CommandExecutor executor) {

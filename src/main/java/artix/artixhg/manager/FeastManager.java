@@ -148,7 +148,7 @@ public class FeastManager {
       ArrayList array = Lists.newArrayList();
 
       try {
-         Schematic sch = Schematic.getInstance().carregarSchematics(new File(Main.getPlugin().getDataFolder(), "minifeast.schematic"));
+         Schematic sch = Schematic.getInstance().carregarSchematics(new File(Main.getPlugin().getDataFolder(), "schematics/minifeast.schematic"));
          Schematic.getInstance().generateSchematic(Bukkit.getWorld("world"), new Location(Bukkit.getWorld("world"), (double)x, (double)Bukkit.getWorld("world").getHighestBlockAt(x, z).getY(), (double)z), sch, array);
       } catch (Exception var11) {
          return;
@@ -285,7 +285,7 @@ public class FeastManager {
 
    private void spawnarFeast(Location location) {
       try {
-         Schematic sch = Schematic.getInstance().carregarSchematics(new File(Main.getPlugin().getDataFolder(), "feast.schematic"));
+         Schematic sch = Schematic.getInstance().carregarSchematics(new File(Main.getPlugin().getDataFolder(), "schematics/feast.schematic"));
          Schematic.getInstance().generateSchematic((World)Bukkit.getWorlds().get(0), location, sch, Manager.getInstance().feast);
       } catch (DataException | IOException var3) {
          Bukkit.getLogger().info("ERRO: " + var3.getMessage());

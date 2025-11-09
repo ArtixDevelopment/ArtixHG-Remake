@@ -7,7 +7,6 @@ import org.bukkit.entity.Player;
 
 public class PlayerAPI {
     private static PlayerAPI instance = new PlayerAPI();
-    private ArrayList<Player> sc = new ArrayList<>();
     private ArrayList<Player> players = new ArrayList<>();
 
     public static PlayerAPI getInstance() {
@@ -16,20 +15,6 @@ public class PlayerAPI {
 
     public int getKills(Player player) {
         return 0;
-    }
-
-    public boolean hasSc(Player player) {
-        return sc.contains(player);
-    }
-
-    public void addSc(Player player) {
-        if (!sc.contains(player)) {
-            sc.add(player);
-        }
-    }
-
-    public void removeSc(Player player) {
-        sc.remove(player);
     }
 
     public boolean hasPlayer(Player player) {

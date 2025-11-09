@@ -2,12 +2,17 @@ package artix.artixhg.scoreboard;
 
 import artix.artixhg.api.KitAPI;
 import artix.artixhg.api.ScoreboardAPI;
+import artix.artixhg.api.StatsAPI;
+import artix.artixhg.manager.Manager;
 import artix.artixhg.principal.Main;
 import artix.artixhg.principal.StateEnum;
-import artix.artixhg.api.PlayerAPI;
 import artix.artixhg.utils.Countdown;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
+
+import java.util.List;
 
 public class Scoreboarding {
    static Scoreboarding scoreboard = new Scoreboarding();
@@ -16,193 +21,97 @@ public class Scoreboarding {
       return scoreboard;
    }
 
-   public void setScoreboard(Player player) {
-      if (player == null) return;
+   private String replacePlaceholders(String line, Player player) {
+      FileConfiguration config = Main.getPlugin().getConfig();
+      String time = Countdown.getCountDown().Timer(Countdown.getCountDown().getTime());
+      int players = Bukkit.getOnlinePlayers().size();
+      long admins = Bukkit.getOnlinePlayers().stream().filter(p -> p.hasPermission("artixhg.cmd.admin")).count();
+      String kit1 = KitAPI.getInstance().getKit(player);
+      String kit2 = KitAPI.getInstance().getKit2(player);
+      int kills = StatsAPI.getInstance().getKills(player);
+      String rank = Manager.getInstance().getSimbolRanking(player);
+      String site = config.getString("settings.site", "loja.artixdevelopment.com");
       
-      ScoreboardAPI sb;
-      if (Main.state != null && Main.state == StateEnum.STARTING) {
-         if (Main.hasScore != null && !Main.hasScore.contains(player)) {
-            if (player.hasPermission("artixhg.cmd.admin")) {
-               sb = new ScoreboardAPI("§b§lHG A1");
-               sb.setLine("");
-               sb.setLine("§fInicia em: §a" + Countdown.getCountDown().Timer(Countdown.getCountDown().getTime()));
-               sb.setLine("§fJogadores: §7" + Bukkit.getOnlinePlayers().size());
-               sb.setLine("");
-               sb.setLine("§cMODO VANISH §7(" + Bukkit.getOnlinePlayers().stream().filter(p -> p.hasPermission("artixhg.cmd.admin")).count() + ")");
-               sb.setLine("");
-               sb.setLine("§fRank: §a(I)");
-               sb.setLine("");
-               sb.setLine("§bloja.artixdevelopment.com");
-               sb.build();
-               sb.send(player);
-            } else {
-               sb = new ScoreboardAPI("§b§lHG A1");
-               sb.setLine("");
-               sb.setLine("§fInicia em: §a" + Countdown.getCountDown().Timer(Countdown.getCountDown().getTime()));
-               sb.setLine("§fJogadores: §7" + Bukkit.getOnlinePlayers().size());
-               sb.setLine("");
-               sb.setLine("§fKit 1: §b" + KitAPI.getInstance().getKit(player));
-               sb.setLine("§fKit 2: §b" + KitAPI.getInstance().getKit2(player));
-               sb.setLine("");
-               sb.setLine("§fRank: §a(I)");
-               sb.setLine("§fModo: §bDoubleKit");
-               sb.setLine("");
-               sb.setLine("§bloja.artixdevelopment.com");
-               sb.build();
-               sb.send(player);
-            }
-         } else {
-            sb = new ScoreboardAPI(" ");
-            sb.build();
-            sb.send(player);
-         }
-      } else if (Main.state != null && Main.state == StateEnum.INVINCIBILITY) {
-         if (Main.hasScore != null && !Main.hasScore.contains(player)) {
-            if (!player.hasPermission("artixhg.cmd.admin")) {
-               sb = new ScoreboardAPI("§b§lHG A1");
-               sb.setLine("");
-               sb.setLine("§fInvencível por: §7" + Countdown.getCountDown().Timer(Countdown.getCountDown().getTime()));
-               sb.setLine("§fJogadores: §7" + Bukkit.getOnlinePlayers().size());
-               sb.setLine("");
-               sb.setLine("§fKit 1: §b" + KitAPI.getInstance().getKit(player));
-               sb.setLine("§fKit 2: §b" + KitAPI.getInstance().getKit2(player));
-               sb.setLine("");
-               sb.setLine("§fRank: §a(I)");
-               sb.setLine("§fModo: §bDoubleKit");
-               sb.setLine("");
-               sb.setLine("§bloja.artixdevelopment.com");
-               sb.build();
-               sb.send(player);
-            } else {
-               sb = new ScoreboardAPI("§b§lHG A1");
-               sb.setLine("");
-               sb.setLine("§fInvencível por §7" + Countdown.getCountDown().Timer(Countdown.getCountDown().getTime()));
-               sb.setLine("§fJogadores: §7" + Bukkit.getOnlinePlayers().size());
-               sb.setLine("");
-               sb.setLine("§cMODO VANISH §7(" + Bukkit.getOnlinePlayers().stream().filter(p -> p.hasPermission("artixhg.cmd.admin")).count() + ")");
-               sb.setLine("");
-               sb.setLine("§fRank: §a(I)");
-               sb.setLine("");
-               sb.setLine("§bloja.artixdevelopment.com");
-               sb.build();
-               sb.send(player);
-            }
-         } else {
-            sb = new ScoreboardAPI(" ");
-            sb.build();
-            sb.send(player);
-         }
-      } else if (Main.state != null && Main.state == StateEnum.GAME) {
-         if (Main.hasScore != null && !Main.hasScore.contains(player)) {
-            if (!player.hasPermission("artixhg.cmd.admin")) {
-               if (!player.hasPermission("artixhg.spectate")) {
-                  sb = new ScoreboardAPI("§b§lHG A1");
-                  sb.setLine("");
-                  sb.setLine("§fTempo: §7" + Countdown.getCountDown().Timer(Countdown.getCountDown().getTime()));
-                  sb.setLine("§fJogadores: §7" + Bukkit.getOnlinePlayers().size());
-                  sb.setLine("");
-                  sb.setLine("§fKit 1: §b" + KitAPI.getInstance().getKit(player));
-                  sb.setLine("§fKit 2: §b" + KitAPI.getInstance().getKit2(player));
-                  sb.setLine("§fKills: §a0"); // Simplified - no kill tracking
-                  sb.setLine("");
-                  sb.setLine("§fRank: §a(I)");
-                  sb.setLine("§fModo: §bDoubleKit");
-                  sb.setLine("");
-                  sb.setLine("§bloja.artixdevelopment.com");
-                  sb.build();
-                  sb.send(player);
-               } else {
-                  sb = new ScoreboardAPI("§b§lHG A1");
-                  sb.setLine("");
-                  sb.setLine("§fTempo: §7" + Countdown.getCountDown().Timer(Countdown.getCountDown().getTime()));
-                  sb.setLine("§fJogadores: §7" + Bukkit.getOnlinePlayers().size());
-                  sb.setLine("");
-                  sb.setLine("§fKit 1: §b" + KitAPI.getInstance().getKit(player));
-                  sb.setLine("§fKit 2: §b" + KitAPI.getInstance().getKit2(player));
-                  sb.setLine("§fKills: §a0"); // Simplified - no kill tracking
-                  sb.setLine("");
-                  sb.setLine("§fRank: §a(I)");
-                  sb.setLine("§fModo: §bDoubleKit");
-                  sb.setLine("");
-                  sb.setLine("§bloja.artixdevelopment.com");
-                  sb.build();
-                  sb.send(player);
-               }
-            } else {
-               sb = new ScoreboardAPI("§b§lHG A1");
-               sb.setLine("");
-               sb.setLine("§fTempo: §7" + Countdown.getCountDown().Timer(Countdown.getCountDown().getTime()));
-               sb.setLine("§fJogadores: §7" + Bukkit.getOnlinePlayers().size());
-               sb.setLine("");
-               sb.setLine("§cMODO VANISH §7(" + Bukkit.getOnlinePlayers().stream().filter(p -> p.hasPermission("artixhg.cmd.admin")).count() + ")");
-               sb.setLine("");
-               sb.setLine("§bloja.artixdevelopment.com");
-               sb.build();
-               sb.send(player);
-            }
-         } else {
-            sb = new ScoreboardAPI(" ");
-            sb.build();
-            sb.send(player);
-         }
-      } else if (Main.state == StateEnum.END) {
-         if (Main.hasScore != null && !Main.hasScore.contains(player)) {
-            if (!player.hasPermission("artixhg.cmd.admin")) {
-               if (!player.hasPermission("artixhg.spectate")) {
-                  sb = new ScoreboardAPI("§b§lHG A1");
-                  sb.setLine("§fTempo: §7" + Countdown.getCountDown().Timer(Countdown.getCountDown().getTime()));
-                  sb.setLine("§fJogadores: §7" + Bukkit.getOnlinePlayers().size());
-                  sb.setLine("");
-                  sb.setLine("§fKit 1: §b" + KitAPI.getInstance().getKit(player));
-                  sb.setLine("§fKit 2: §b" + KitAPI.getInstance().getKit2(player));
-                  sb.setLine("§fKills: §a0"); // Simplified - no kill tracking
-                  sb.setLine("");
-                  sb.setLine("§fRank: §a(I)");
-                  sb.setLine("§fModo: §bDoubleKit");
-                  sb.setLine("");
-                  sb.setLine("§bloja.artixdevelopment.com");
-                  sb.build();
-                  sb.send(player);
-               } else {
-                  sb = new ScoreboardAPI("§b§lHG A1");
-                  sb.setLine("");
-                  sb.setLine("§fTempo: §7" + Countdown.getCountDown().Timer(Countdown.getCountDown().getTime()));
-                  sb.setLine("§fJogadores: §7" + Bukkit.getOnlinePlayers().size());
-                  sb.setLine("");
-                  sb.setLine("§fKit 1: §b" + KitAPI.getInstance().getKit(player));
-                  sb.setLine("§fKit 2: §b" + KitAPI.getInstance().getKit2(player));
-                  sb.setLine("§fKills: §a0"); // Simplified - no kill tracking
-                  sb.setLine("");
-                  sb.setLine("§fRank: §a(I)");
-                  sb.setLine("§fModo: §bDoubleKit");
-                  sb.setLine("");
-                  sb.setLine("§bloja.artixdevelopment.com");
-                  sb.build();
-                  sb.send(player);
-               }
-            } else {
-               sb = new ScoreboardAPI("§b§lHG A1");
-               sb.setLine("");
-               sb.setLine("§fTempo: §7" + Countdown.getCountDown().Timer(Countdown.getCountDown().getTime()));
-               sb.setLine("§fJogadores: §7" + Bukkit.getOnlinePlayers().size());
-               sb.setLine("");
-               sb.setLine("§fKit 1: §b" + KitAPI.getInstance().getKit(player));
-               sb.setLine("§fKit 2: §b" + KitAPI.getInstance().getKit2(player));
-               sb.setLine("§fKills: §a" + PlayerAPI.getInstance().getKills(player));
-               sb.setLine("");
-               sb.setLine("§fRank: §a(I)");
-               sb.setLine("§fModo: §bDoubleKit");
-               sb.setLine("");
-               sb.setLine("§bloja.artixdevelopment.com");
-               sb.build();
-               sb.send(player);
-            }
-         } else {
-            sb = new ScoreboardAPI(" ");
-            sb.build();
-            sb.send(player);
-         }
+      boolean isDuoKit = Main.getPlugin().duoKit();
+      boolean isKit2Enabled = Main.getPlugin().kit2;
+      boolean showKit2 = isDuoKit && isKit2Enabled;
+      String modo = showKit2 ? "DoubleKit" : "SingleKit";
+
+      return line
+         .replace("{time}", time)
+         .replace("{players}", String.valueOf(players))
+         .replace("{admins}", String.valueOf(admins))
+         .replace("{kit1}", kit1)
+         .replace("{kit2}", kit2)
+         .replace("{kit}", kit1)
+         .replace("{kills}", String.valueOf(kills))
+         .replace("{rank}", rank)
+         .replace("{modo}", modo)
+         .replace("{site}", site);
+   }
+
+   private void buildScoreboard(Player player, String state, String type) {
+      if (player == null || Main.hasScore != null && Main.hasScore.contains(player)) {
+         ScoreboardAPI sb = new ScoreboardAPI(" ");
+         sb.build();
+         sb.send(player);
+         return;
       }
 
+      FileConfiguration config = Main.getPlugin().getConfig();
+      String title = ChatColor.translateAlternateColorCodes('&', config.getString("scoreboard.title", "&b&lHG A1"));
+      List<String> lines = config.getStringList("scoreboard." + state + "." + type + ".lines");
+
+      boolean isDuoKit = Main.getPlugin().duoKit();
+      boolean isKit2Enabled = Main.getPlugin().kit2;
+      boolean showKit2 = isDuoKit && isKit2Enabled;
+      
+      ScoreboardAPI sb = new ScoreboardAPI(title);
+      for (String line : lines) {
+         if (!showKit2 && (line.contains("Kit 2:") || line.contains("{kit2}"))) {
+            continue;
+         }
+         
+         String processedLine = ChatColor.translateAlternateColorCodes('&', replacePlaceholders(line, player));
+         if (!showKit2 && processedLine.contains("Kit 1:")) {
+            processedLine = processedLine.replace("Kit 1:", "Kit:");
+         }
+         
+         if (!processedLine.trim().isEmpty()) {
+            sb.setLine(processedLine);
+         }
+      }
+      sb.build();
+      sb.send(player);
+   }
+
+   public void setScoreboard(Player player) {
+      if (player == null) return;
+
+      if (Main.state == StateEnum.STARTING) {
+         if (player.hasPermission("artixhg.cmd.admin")) {
+            buildScoreboard(player, "starting", "admin");
+         } else {
+            buildScoreboard(player, "starting", "player");
+         }
+      } else if (Main.state == StateEnum.INVINCIBILITY) {
+         if (player.hasPermission("artixhg.cmd.admin")) {
+            buildScoreboard(player, "invincibility", "admin");
+         } else {
+            buildScoreboard(player, "invincibility", "player");
+         }
+      } else if (Main.state == StateEnum.GAME) {
+         if (player.hasPermission("artixhg.cmd.admin")) {
+            buildScoreboard(player, "game", "admin");
+         } else {
+            buildScoreboard(player, "game", "player");
+         }
+      } else if (Main.state == StateEnum.END) {
+         if (player.hasPermission("artixhg.cmd.admin")) {
+            buildScoreboard(player, "end", "admin");
+         } else {
+            buildScoreboard(player, "end", "player");
+         }
+      }
    }
 }

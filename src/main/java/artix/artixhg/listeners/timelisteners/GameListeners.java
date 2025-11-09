@@ -138,6 +138,7 @@ public class GameListeners implements Listener {
             Player k = p.getKiller();
             PlayerAPI.getInstance().addKills(k, 1);
             StatsAPI.getInstance().addKills(k, 1);
+            Manager.getInstance().giveKillReward(k);
             Manager.getInstance().updateRank(k);
             Bukkit.getWorld("world").strikeLightningEffect(k.getLocation());
             String kit2 = "";
