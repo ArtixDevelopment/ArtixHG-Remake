@@ -83,6 +83,8 @@ public class Scoreboarding {
       }
       sb.build();
       sb.send(player);
+      
+      Manager.getInstance().updatePlayerSuffix(player);
    }
 
    public void setScoreboard(Player player) {

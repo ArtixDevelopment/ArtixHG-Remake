@@ -116,6 +116,8 @@ public class StartingListeners implements Listener {
             KitAPI.getInstance().setKit2(p, "Nenhum");
          }
 
+         Manager.getInstance().updatePlayerSuffix(p);
+
          // Give starting items
          p.getInventory().clear();
          p.getInventory().setItem(0, new ItemStack(Material.CHEST));
@@ -152,7 +154,12 @@ public class StartingListeners implements Listener {
                }
             }).runTaskLater(Main.getPlugin(), 80L);
          }
-
+         
+         String format = Main.getPlugin().getConfig().getString("chat.format", "{rank} &7{player}&7: &f{message}");
+         String formattedMessage = Manager.getInstance().replaceRankPlaceholders(format, p);
+         formattedMessage = formattedMessage.replace("{message}", e.getMessage());
+         formattedMessage = org.bukkit.ChatColor.translateAlternateColorCodes('&', formattedMessage);
+         e.setFormat(formattedMessage);
       }
    }
 

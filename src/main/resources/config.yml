@@ -13,6 +13,15 @@ settings:
   buycraft-enabled: false # true = Buycraft habilitado, false = Buycraft desabilitado
   maintenance: false # true = Manutenção habilitada, false = Manutenção desabilitada
 
+chat:
+  format: '{rank} &7{player}&7: &f{message}'
+  # Placeholders disponíveis:
+  # {rank} ou {rank_symbol} - Símbolo do rank do jogador
+  # {rank_name} - Nome do rank do jogador
+  # {player} - Nome do jogador
+  # {displayname} - Display name do jogador
+  # {message} - Mensagem do jogador
+
 spawn:
   world: 'world'
   x: 3

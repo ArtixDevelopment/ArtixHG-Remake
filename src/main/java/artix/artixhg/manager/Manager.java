@@ -35,6 +35,8 @@ import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 
 public class Manager {
    public ArrayList<Block> coliseu = new ArrayList<>();
@@ -527,7 +529,68 @@ public class Manager {
                message = message.replace("{rank}", rank).replace("{coins}", String.valueOf(rewardCoins));
                player.sendMessage(org.bukkit.ChatColor.translateAlternateColorCodes('&', message));
                messages.sendMessage(player, "rank.upgraded", "{rank}", rank);
+               updatePlayerSuffix(player);
                break;
+            }
+         }
+      }
+   }
+   
+   public void updatePlayerSuffix(Player player) {
+      if (player == null || !player.isOnline()) {
+         return;
+      }
+      
+      Scoreboard scoreboard = player.getScoreboard();
+      if (scoreboard == null) {
+         scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
+      }
+      
+      String teamName = "rank_" + player.getName();
+      if (teamName.length() > 16) {
+         teamName = teamName.substring(0, 16);
+      }
+      
+      Team existingTeam = null;
+      for (Team team : scoreboard.getTeams()) {
+         if (team.hasEntry(player.getName())) {
+            existingTeam = team;
+            break;
+         }
+      }
+      
+      if (existingTeam != null && !existingTeam.getName().equals(teamName)) {
+         existingTeam.removeEntry(player.getName());
+      }
+      
+      Team team = scoreboard.getTeam(teamName);
+      if (team == null) {
+         team = scoreboard.registerNewTeam(teamName);
+      }
+      
+      if (!team.hasEntry(player.getName())) {
+         team.addEntry(player.getName());
+      }
+      
+      String rankSymbol = getSimbolRanking(player);
+      team.setSuffix(rankSymbol);
+      
+      player.setScoreboard(scoreboard);
+      
+      for (Player online : Bukkit.getOnlinePlayers()) {
+         if (online != player && online.isOnline()) {
+            Scoreboard onlineScoreboard = online.getScoreboard();
+            if (onlineScoreboard == null || onlineScoreboard == Bukkit.getScoreboardManager().getMainScoreboard()) {
+               online.setScoreboard(scoreboard);
+            } else if (onlineScoreboard == scoreboard) {
+               Team onlineTeam = onlineScoreboard.getTeam(teamName);
+               if (onlineTeam == null) {
+                  onlineTeam = onlineScoreboard.registerNewTeam(teamName);
+               }
+               if (!onlineTeam.hasEntry(player.getName())) {
+                  onlineTeam.addEntry(player.getName());
+               }
+               onlineTeam.setSuffix(rankSymbol);
             }
          }
       }
@@ -564,6 +627,30 @@ public class Manager {
       }
       
       return messages.getMessage("rank.symbols.unranked", false);
+   }
+   
+   public String getRankName(Player player) {
+      if (player == null) {
+         return "Unranked";
+      }
+      
+      return StatsAPI.getInstance().getRank(player);
+   }
+   
+   public String replaceRankPlaceholders(String message, Player player) {
+      if (message == null || player == null) {
+         return message;
+      }
+      
+      String rankSymbol = getSimbolRanking(player);
+      String rankName = getRankName(player);
+      
+      return message
+         .replace("{rank}", rankSymbol)
+         .replace("{rank_symbol}", rankSymbol)
+         .replace("{rank_name}", rankName)
+         .replace("{player}", player.getName())
+         .replace("{displayname}", player.getDisplayName());
    }
 
    public void setSpectador(Player player) {

@@ -2,16 +2,25 @@ settings:
   prefix: '&bArtix&fHG'
   ip: 1
   site: 'loja.artixdevelopment.com'
-  duo-kit: true
+  duo-kit: true # true = DoubleKit, false = SingleKit
   chat-enabled: true
-  kit-enabled: true
-  kit2-enabled: true
-  damage-enabled: true
-  build-enabled: true
-  pickup-enabled: true
-  event-enabled: false
-  buycraft-enabled: false
-  maintenance: false
+  kit-enabled: true # true = Kits habilitados, false = Kits desabilitados
+  kit2-enabled: true # Habilite caso o "duo-kit" esteja habilitado
+  damage-enabled: true # true = Dano habilitado, false = Dano desabilitado
+  build-enabled: true # true = Build habilitado, false = Build desabilitado
+  pickup-enabled: true # true = Pickup habilitado, false = Pickup desabilitado
+  event-enabled: false # true = Eventos habilitados, false = Eventos desabilitados
+  buycraft-enabled: false # true = Buycraft habilitado, false = Buycraft desabilitado
+  maintenance: false # true = Manutenção habilitada, false = Manutenção desabilitada
+
+chat:
+  format: '{rank} &7{player}&7: &f{message}'
+  # Placeholders disponíveis:
+  # {rank} ou {rank_symbol} - Símbolo do rank do jogador
+  # {rank_name} - Nome do rank do jogador
+  # {player} - Nome do jogador
+  # {displayname} - Display name do jogador
+  # {message} - Mensagem do jogador
 
 spawn:
   world: 'world'
@@ -119,15 +128,43 @@ final-arena:
 
 ranks:
   requirements:
-    primary: 50
-    advanced: 100
-    expert: 150
-    silver: 200
-    gold: 300
-    diamond: 400
-    elite: 500
-    master: 600
-    legendary: 1000
+    primary:
+      kills: 50
+      wins: 0
+    advanced:
+      kills: 100
+      wins: 1
+    expert:
+      kills: 150
+      wins: 2
+    silver:
+      kills: 200
+      wins: 5
+    gold:
+      kills: 300
+      wins: 10
+    diamond:
+      kills: 400
+      wins: 15
+    elite:
+      kills: 500
+      wins: 20
+    master:
+      kills: 600
+      wins: 30
+    legendary:
+      kills: 1000
+      wins: 50
+  rewards:
+    win:
+      coins: 100
+      message: '&aVocê ganhou a partida! &e+{coins} coins'
+    kill:
+      coins: 5
+      message: '&aKill! &e+{coins} coins'
+    rank-upgrade:
+      coins: 50
+      message: '&aVocê subiu de rank! &e+{coins} coins'
 
 autobroadcast:
   enabled: true
@@ -153,3 +190,108 @@ world:
 performance:
   seconds-event-interval: 200
   scoreboard-update-interval: 20
+
+scoreboard:
+  title: '&b&lHG A1'
+  starting:
+    admin:
+      lines:
+        - ''
+        - '&fInicia em: &a{time}'
+        - '&fJogadores: &7{players}'
+        - ''
+        - '&cMODO VANISH &7({admins})'
+        - ''
+        - '&fRank: &a{rank}'
+        - ''
+        - '{site}'
+    player:
+      lines:
+        - ''
+        - '&fInicia em: &a{time}'
+        - '&fJogadores: &7{players}'
+        - ''
+        - '&fKit 1: &b{kit1}'
+        - '&fKit 2: &b{kit2}'
+        - ''
+        - '&fRank: &a{rank}'
+        - '&fModo: &b{modo}'
+        - ''
+        - '{site}'
+  invincibility:
+    admin:
+      lines:
+        - ''
+        - '&fInvencível por &7{time}'
+        - '&fJogadores: &7{players}'
+        - ''
+        - '&cMODO VANISH &7({admins})'
+        - ''
+        - '&fRank: &a{rank}'
+        - ''
+        - '{site}'
+    player:
+      lines:
+        - ''
+        - '&fInvencível por: &7{time}'
+        - '&fJogadores: &7{players}'
+        - ''
+        - '&fKit 1: &b{kit1}'
+        - '&fKit 2: &b{kit2}'
+        - ''
+        - '&fRank: &a{rank}'
+        - '&fModo: &b{modo}'
+        - ''
+        - '{site}'
+  game:
+    admin:
+      lines:
+        - ''
+        - '&fTempo: &7{time}'
+        - '&fJogadores: &7{players}'
+        - ''
+        - '&cMODO VANISH &7({admins})'
+        - ''
+        - '{site}'
+    player:
+      lines:
+        - ''
+        - '&fTempo: &7{time}'
+        - '&fJogadores: &7{players}'
+        - ''
+        - '&fKit 1: &b{kit1}'
+        - '&fKit 2: &b{kit2}'
+        - '&fKills: &a{kills}'
+        - ''
+        - '&fRank: &a{rank}'
+        - '&fModo: &b{modo}'
+        - ''
+        - '{site}'
+  end:
+    admin:
+      lines:
+        - ''
+        - '&fTempo: &7{time}'
+        - '&fJogadores: &7{players}'
+        - ''
+        - '&fKit 1: &b{kit1}'
+        - '&fKit 2: &b{kit2}'
+        - '&fKills: &a{kills}'
+        - ''
+        - '&fRank: &a{rank}'
+        - '&fModo: &b{modo}'
+        - ''
+        - '{site}'
+    player:
+      lines:
+        - '&fTempo: &7{time}'
+        - '&fJogadores: &7{players}'
+        - ''
+        - '&fKit 1: &b{kit1}'
+        - '&fKit 2: &b{kit2}'
+        - '&fKills: &a{kills}'
+        - ''
+        - '&fRank: &a{rank}'
+        - '&fModo: &b{modo}'
+        - ''
+        - '{site}'
