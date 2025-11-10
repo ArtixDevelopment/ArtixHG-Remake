@@ -1,6 +1,7 @@
 package artix.artixhg.principal;
 
 import java.io.File;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -72,6 +73,7 @@ import artix.artixhg.manager.Manager;
 import artix.artixhg.utils.CommandArg;
 import artix.artixhg.utils.SecondsEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.World;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Entity;
@@ -118,6 +120,19 @@ public class Main extends JavaPlugin {
     public void onEnable() {
         main = this;
         this.plugin = this;
+        
+        printStartupMessage();
+        
+        getLogger().info(" [INFO] Verificando integridade dos arquivos...");
+        if (!validateFiles()) {
+            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " ERRO CRITICO: Arquivos corrompidos ou ausentes detectados!" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " O plugin sera desabilitado para evitar problemas." + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
+        getLogger().info(ChatColor.GREEN + " [OK] Todos os arquivos verificados com sucesso!" + ChatColor.RESET);
         
         try {
             this.saveDefaultConfig();
@@ -167,9 +182,123 @@ public class Main extends JavaPlugin {
         }
     }
 
+    private void printStartupMessage() {
+        getLogger().info(ChatColor.GRAY + "================================================================" + ChatColor.RESET);
+        getLogger().info(ChatColor.AQUA + "██████╗  ██████╗ ██╗    ██╗██╗     ███████╗███████╗███████╗" + ChatColor.RESET);
+        getLogger().info(ChatColor.AQUA + "██╔══██╗██╔═══██╗██║    ██║██║     ██╔════╝██╔════╝██╔════╝" + ChatColor.RESET);
+        getLogger().info(ChatColor.AQUA + "██║  ██║██║   ██║██║ █╗ ██║██║     █████╗  ███████╗███████╗" + ChatColor.RESET);
+        getLogger().info(ChatColor.AQUA + "██║  ██║██║   ██║██║███╗██║██║     ██╔══╝  ╚════██║╚════██║" + ChatColor.RESET);
+        getLogger().info(ChatColor.AQUA + "██████╔╝╚██████╔╝╚███╔███╔╝███████╗███████╗███████║███████║" + ChatColor.RESET);
+        getLogger().info(ChatColor.AQUA + "╚═════╝  ╚═════╝  ╚══╝╚══╝ ╚══════╝╚══════╝╚══════╝╚══════╝" + ChatColor.RESET);
+        getLogger().info(ChatColor.GREEN + " ArtixHG o Melhor Plugin de Hunger Games do Minecraft 1.8.8+" + ChatColor.RESET);
+        getLogger().info(ChatColor.GRAY + " " + ChatColor.RESET);
+        getLogger().info(ChatColor.YELLOW + " Plugin desenvolvido por: Faastyzin" + ChatColor.RESET);
+        getLogger().info(ChatColor.YELLOW + " Versao: " + getDescription().getVersion() + " ArtixDevelopment" + ChatColor.RESET);
+        getLogger().info(ChatColor.YELLOW + " Minecraft: 1.8.8+" + ChatColor.RESET);
+        getLogger().info(ChatColor.GRAY + " " + ChatColor.RESET);
+        getLogger().info(ChatColor.YELLOW + " [INFO] Carregando configuracoes..." + ChatColor.RESET);
+        getLogger().info(ChatColor.YELLOW + " [INFO] Inicializando sistemas..." + ChatColor.RESET);
+        getLogger().info(ChatColor.GRAY + "================================================================" + ChatColor.RESET);
+    }
+
+    private boolean validateFiles() {
+        boolean allValid = true;
+        
+        try {
+            File dataFolder = getDataFolder();
+            if (!dataFolder.exists()) {
+                dataFolder.mkdirs();
+            }
+            
+            File configFile = new File(dataFolder, "config.yml");
+            if (!configFile.exists()) {
+                getLogger().severe(" [ERRO] Arquivo config.yml nao encontrado!");
+                allValid = false;
+            } else {
+                try {
+                    FileConfiguration testConfig = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile);
+                    if (testConfig.get("settings") == null) {
+                        getLogger().severe(ChatColor.RED + " [ERRO] Arquivo config.yml esta corrompido ou invalido!" + ChatColor.RESET);
+                        getLogger().severe(ChatColor.RED + " [ERRO] A secao 'settings' nao foi encontrada no arquivo." + ChatColor.RESET);
+                        allValid = false;
+                    }
+                } catch (Exception e) {
+                    getLogger().severe(ChatColor.RED + " [ERRO] Nao foi possivel carregar o arquivo config.yml!" + ChatColor.RESET);
+                    getLogger().severe(ChatColor.RED + " [ERRO] Detalhes: " + e.getMessage() + ChatColor.RESET);
+                    allValid = false;
+                }
+            }
+            
+            File messagesFile = new File(dataFolder, "messages.yml");
+            if (!messagesFile.exists()) {
+                getLogger().warning(ChatColor.YELLOW + " [AVISO] Arquivo messages.yml nao encontrado. Será criado automaticamente." + ChatColor.RESET);
+            } else {
+                try {
+                    FileConfiguration testMessages = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(messagesFile);
+                    if (testMessages.getKeys(false).isEmpty()) {
+                        getLogger().severe(ChatColor.RED + " [ERRO] Arquivo messages.yml esta vazio ou corrompido!" + ChatColor.RESET);
+                        allValid = false;
+                    }
+                } catch (Exception e) {
+                    getLogger().severe(ChatColor.RED + " [ERRO] Nao foi possivel carregar o arquivo messages.yml!" + ChatColor.RESET);
+                    getLogger().severe(ChatColor.RED + " [ERRO] Detalhes: " + e.getMessage() + ChatColor.RESET);
+                    allValid = false;
+                }
+            }
+            
+            File schematicsFolder = new File(dataFolder, "schematics");
+            if (!schematicsFolder.exists()) {
+                schematicsFolder.mkdirs();
+                getLogger().warning(ChatColor.YELLOW + " [AVISO] Pasta schematics nao encontrada. Será criada automaticamente." + ChatColor.RESET);
+            }
+            
+            String[] requiredSchematics = {
+                "coliseu.schematic",
+                "feast.schematic",
+                "minifeast.schematic",
+                "arenapequena.schematic",
+                "arenamedia.schematic",
+                "arenagrande.schematic",
+                "arenaextrema.schematic"
+            };
+            
+            for (String schematicName : requiredSchematics) {
+                File schematicFile = new File(schematicsFolder, schematicName);
+                if (!schematicFile.exists()) {
+                    InputStream resource = getResource("schematics/" + schematicName);
+                    if (resource != null) {
+                        getLogger().warning(ChatColor.YELLOW + " [AVISO] Schematic " + schematicName + " nao encontrado. Será copiado do JAR." + ChatColor.RESET);
+                        resource.close();
+                    } else {
+                        getLogger().warning(ChatColor.YELLOW + " [AVISO] Schematic " + schematicName + " nao encontrado no JAR." + ChatColor.RESET);
+                    }
+                } else if (schematicFile.length() == 0) {
+                    getLogger().severe(ChatColor.RED + " [ERRO] Schematic " + schematicName + " esta vazio ou corrompido!" + ChatColor.RESET);
+                    allValid = false;
+                }
+            }
+            
+            File pluginYml = new File(getDataFolder().getParentFile().getParentFile(), "plugins/" + getDescription().getName() + ".jar");
+            if (!pluginYml.exists()) {
+                File altPluginYml = new File("plugins/" + getDescription().getName() + ".jar");
+                if (!altPluginYml.exists()) {
+                    getLogger().warning(ChatColor.YELLOW + " [AVISO] Nao foi possivel verificar o arquivo JAR do plugin." + ChatColor.RESET);
+                }
+            }
+            
+        } catch (Exception e) {
+            getLogger().severe(ChatColor.RED + " [ERRO] Erro critico durante a validacao dos arquivos!" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " [ERRO] Detalhes: " + e.getMessage() + ChatColor.RESET);
+            getLogger().log(java.util.logging.Level.SEVERE, ChatColor.RED + "File validation error" + ChatColor.RESET, e);
+            allValid = false;
+        }
+        
+        return allValid;
+    }
+
     private void loadSettings() {
         FileConfiguration cfg = getConfig();
-        prefix = cfg.getString("settings.prefix", "&bArtix&fHG");
+        prefix = cfg.getString("settings.prefix", "&bArtixHG");
         SITE = cfg.getString("settings.site", "");
         IP = cfg.getInt("settings.ip", 1);
         duoKit = cfg.getBoolean("settings.duo-kit", true);
