@@ -21,7 +21,7 @@ public class StatsAPI {
             ConfigAPI.getInstance().getStats().set("jogadores." + p.getUniqueId().toString() + ".wins", 0);
             ConfigAPI.getInstance().getStats().set("jogadores." + p.getUniqueId().toString() + ".coins", 0);
             ConfigAPI.getInstance().getStats().set("jogadores." + p.getUniqueId().toString() + ".rank", rank);
-            ConfigAPI.getInstance().setConfig("status", ConfigAPI.getInstance().getStats());
+            ConfigAPI.getInstance().save("status", ConfigAPI.getInstance().getStats());
          }
 
       }

@@ -15,6 +15,11 @@ settings:
 
 chat:
   format: '{rank} &7{player}&7: &f{message}'
+  spam-delay: 80
+  blocked-commands:
+    - '/spawn'
+    - '/home'
+    - '/warp'
   # Placeholders disponíveis:
   # {rank} ou {rank_symbol} - Símbolo do rank do jogador
   # {rank_name} - Nome do rank do jogador
@@ -172,13 +177,6 @@ autobroadcast:
   messages:
     - '&b&lARTIXHG &7» &aVisite nossa loja: {site}'
     - '&b&lARTIXHG &7» &aUse /kit para selecionar seu kit!'
-
-chat:
-  spam-delay: 80
-  blocked-commands:
-    - '/spawn'
-    - '/home'
-    - '/warp'
 
 world:
   time: 0
