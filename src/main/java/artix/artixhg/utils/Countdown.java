@@ -82,6 +82,7 @@ public class Countdown {
                         // Give starting items
                         players.getInventory().clear();
                         players.getInventory().setItem(0, new ItemStack(Material.CHEST));
+                        players.updateInventory();
                         Countdown.this.sound(players, Sound.BURP);
                      }
                   }

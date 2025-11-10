@@ -69,6 +69,7 @@ import artix.artixhg.listeners.timelisteners.GameListeners;
 import artix.artixhg.listeners.timelisteners.InvincibilityListeners;
 import artix.artixhg.listeners.timelisteners.StartingListeners;
 import artix.artixhg.manager.Manager;
+import artix.artixhg.utils.CommandArg;
 import artix.artixhg.utils.SecondsEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -204,50 +205,41 @@ public class Main extends JavaPlugin {
     }
 
     private void registerCmds() {
-        registerCommand("finalbattle", new cmdFinalbattle());
-        registerCommand("miniartix", new cmdMiniartix());
-        registerCommand("forcefeast", new cmdForcefeast());
-        registerCommand("cleardrops", new cmdCleardrops());
-        registerCommand("forcekitall", new cmdForcekit());
-        registerCommand("giveitemkit", new cmdGiveitem());
-        registerCommand("togglekit", new cmdTogglekit());
-        registerCommand("createarena", new cmdArena());
-        registerCommand("forcekit", new cmdForcekit());
-        registerCommand("desistir", new cmdDesistir());
-        registerCommand("kitready", new cmdKitready());
-        registerCommand("prision", new cmdPrision());
-        registerCommand("iniciar", new cmdStart());
-        registerCommand("invsee", new cmdInvsee());
-        registerCommand("pickup", new cmdPickup());
-        registerCommand("reportbug", new cmdBug());
-        registerCommand("evento", new cmdEvento());
-        registerCommand("status", new cmdStats());
-        registerCommand("build", new cmdBuild());
-        registerCommand("admin", new cmdAdmin());
-        registerCommand("coins", new cmdCoins());
-        registerCommand("feast", new cmdFeast());
-        registerCommand("specs", new cmdSpect());
-        registerCommand("setip", new cmdSetip());
-        registerCommand("tempo", new cmdTempo());
-        registerCommand("tfake", new cmdFake());
-        registerCommand("fake", new cmdFake());
-        registerCommand("rank", new cmdRank());
-        registerCommand("dano", new cmdDano());
-        registerCommand("loja", new cmdLoja());
-        registerCommand("info", new cmdInfo());
-        registerCommand("kit2", new cmdKit2());
-        registerCommand("skit", new cmdSKit());
-        registerCommand("kit", new cmdKit());
-        registerCommand("pvp", new cmdPvP());
-    }
-
-    private void registerCommand(String name, org.bukkit.command.CommandExecutor executor) {
-        org.bukkit.command.PluginCommand command = getCommand(name);
-        if (command != null) {
-            command.setExecutor(executor);
-        } else {
-            getLogger().warning("Command '" + name + "' not found in plugin.yml!");
-        }
+        CommandArg.registerCommand(this, "finalbattle", new cmdFinalbattle());
+        CommandArg.registerCommand(this, "miniartix", new cmdMiniartix());
+        CommandArg.registerCommand(this, "forcefeast", new cmdForcefeast());
+        CommandArg.registerCommand(this, "cleardrops", new cmdCleardrops());
+        CommandArg.registerCommand(this, "forcekitall", new cmdForcekit());
+        CommandArg.registerCommand(this, "giveitemkit", new cmdGiveitem());
+        CommandArg.registerCommand(this, "togglekit", new cmdTogglekit());
+        CommandArg.registerCommand(this, "createarena", new cmdArena());
+        CommandArg.registerCommand(this, "forcekit", new cmdForcekit());
+        CommandArg.registerCommand(this, "desistir", new cmdDesistir());
+        CommandArg.registerCommand(this, "kitready", new cmdKitready());
+        CommandArg.registerCommand(this, "prision", new cmdPrision());
+        CommandArg.registerCommand(this, "iniciar", new cmdStart());
+        CommandArg.registerCommand(this, "invsee", new cmdInvsee());
+        CommandArg.registerCommand(this, "pickup", new cmdPickup());
+        CommandArg.registerCommand(this, "reportbug", new cmdBug());
+        CommandArg.registerCommand(this, "evento", new cmdEvento());
+        CommandArg.registerCommand(this, "status", new cmdStats());
+        CommandArg.registerCommand(this, "build", new cmdBuild());
+        CommandArg.registerCommand(this, "admin", new cmdAdmin());
+        CommandArg.registerCommand(this, "coins", new cmdCoins());
+        CommandArg.registerCommand(this, "feast", new cmdFeast());
+        CommandArg.registerCommand(this, "specs", new cmdSpect());
+        CommandArg.registerCommand(this, "setip", new cmdSetip());
+        CommandArg.registerCommand(this, "tempo", new cmdTempo());
+        CommandArg.registerCommand(this, "tfake", new cmdFake());
+        CommandArg.registerCommand(this, "fake", new cmdFake());
+        CommandArg.registerCommand(this, "rank", new cmdRank());
+        CommandArg.registerCommand(this, "dano", new cmdDano());
+        CommandArg.registerCommand(this, "loja", new cmdLoja());
+        CommandArg.registerCommand(this, "info", new cmdInfo());
+        CommandArg.registerCommand(this, "kit2", new cmdKit2());
+        CommandArg.registerCommand(this, "skit", new cmdSKit());
+        CommandArg.registerCommand(this, "kit", new cmdKit());
+        CommandArg.registerCommand(this, "pvp", new cmdPvP());
     }
 
     public void registerHabilitys() {

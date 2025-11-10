@@ -665,7 +665,8 @@ public class Manager {
       
       artix.artixhg.api.MessagesAPI messages = artix.artixhg.api.MessagesAPI.getInstance();
       String displayName = messages.getMessage("spectator.players-menu", false);
-      player.getInventory().addItem(itemKit(Material.CHEST, displayName));
+      player.getInventory().setItem(0, itemKit(Material.CHEST, displayName));
+      player.updateInventory();
       
       for (Player all : Bukkit.getOnlinePlayers()) {
          if (all != null && all.isOnline() && !all.hasPermission("artixhg.spectate")) {

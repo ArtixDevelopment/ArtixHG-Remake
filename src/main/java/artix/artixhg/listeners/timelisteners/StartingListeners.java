@@ -121,6 +121,7 @@ public class StartingListeners implements Listener {
          // Give starting items
          p.getInventory().clear();
          p.getInventory().setItem(0, new ItemStack(Material.CHEST));
+         p.updateInventory();
       }
 
    }
