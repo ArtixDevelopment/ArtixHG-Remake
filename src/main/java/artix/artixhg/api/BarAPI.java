@@ -45,8 +45,7 @@ public class BarAPI implements Listener {
             ((BukkitRunnable)toHide.remove(player.getName())).cancel();
          }
 
-         // Simple implementation using action bar
-         player.sendMessage("§f" + message);
+         PacketAPI.getInstance().sendActionBar(player, message);
       } catch (Exception e) {
          if (plugin instanceof JavaPlugin) {
             ((JavaPlugin) plugin).getLogger().severe("Failed to set bar name for " + player.getName() + ": " + e.getMessage());

@@ -172,7 +172,10 @@ public class FeastManager {
    }
 
    private void encherFeast(Chest chest) {
-      List<String> items = Main.getPlugin().getConfig().getStringList("feast");
+      List<String> items = Main.getPlugin().getConfig().getStringList("feast.items");
+      if (items == null || items.isEmpty()) {
+         items = Main.getPlugin().getConfig().getStringList("feast");
+      }
       Iterator iterator = items.iterator();
 
       while(iterator.hasNext()) {
@@ -217,7 +220,11 @@ public class FeastManager {
 
             item_add.setAmount(amount);
             int slot = chest.getInventory().firstEmpty();
-            if (random.nextInt(100) < Main.getPlugin().getConfig().getInt("chancefeast")) {
+            int chance = Main.getPlugin().getConfig().getInt("feast.chance", 21);
+            if (chance == 0) {
+               chance = Main.getPlugin().getConfig().getInt("chancefeast", 21);
+            }
+            if (random.nextInt(100) < chance) {
                chest.getInventory().setItem(slot, item_add);
             }
 
@@ -228,7 +235,10 @@ public class FeastManager {
    }
 
    private void encherMinifeast(Chest chest) {
-      List<String> items = Main.getPlugin().getConfig().getStringList("minifeast");
+      List<String> items = Main.getPlugin().getConfig().getStringList("minifeast.items");
+      if (items == null || items.isEmpty()) {
+         items = Main.getPlugin().getConfig().getStringList("minifeast");
+      }
       Iterator iterator = items.iterator();
 
       while(iterator.hasNext()) {
@@ -273,7 +283,11 @@ public class FeastManager {
 
             item_add.setAmount(amount);
             int slot = chest.getInventory().firstEmpty();
-            if (random.nextInt(100) < Main.getPlugin().getConfig().getInt("chanceminifeast")) {
+            int chance = Main.getPlugin().getConfig().getInt("minifeast.chance", 65);
+            if (chance == 0) {
+               chance = Main.getPlugin().getConfig().getInt("chanceminifeast", 65);
+            }
+            if (random.nextInt(100) < chance) {
                chest.getInventory().setItem(slot, item_add);
             }
 

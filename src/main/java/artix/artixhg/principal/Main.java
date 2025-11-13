@@ -113,6 +113,25 @@ public class Main extends JavaPlugin {
     public static ArrayList<Player> hasScore = new ArrayList<>();
 
     public void onLoad() {
+        artix.artixhg.security.AntiDecompiler antiDecompiler = artix.artixhg.security.AntiDecompiler.getInstance();
+        artix.artixhg.security.AntiCracker antiCracker = artix.artixhg.security.AntiCracker.getInstance();
+        artix.artixhg.security.AntiForceSource antiForceSource = artix.artixhg.security.AntiForceSource.getInstance();
+        
+        if (!antiDecompiler.checkDecompiler()) {
+            getLogger().severe("Security violation: Decompiler detected");
+            return;
+        }
+        
+        if (!antiCracker.performCrackerChecks()) {
+            getLogger().severe("Security violation: Cracker tools detected");
+            return;
+        }
+        
+        if (!antiForceSource.performSourceProtectionChecks()) {
+            getLogger().severe("Security violation: Source extraction attempt detected");
+            return;
+        }
+        
         File worldDir = new File("world");
         if (worldDir.exists() && worldDir.isDirectory()) {
             try {
@@ -129,6 +148,25 @@ public class Main extends JavaPlugin {
         
         printStartupMessage();
         
+        try {
+            this.saveDefaultConfig();
+            this.config = this.getConfig();
+        } catch (Exception e) {
+            getLogger().warning("Failed to save default config: " + e.getMessage());
+        }
+        
+        artix.artixhg.security.LicenseManager license = artix.artixhg.security.LicenseManager.getInstance();
+        if (!license.checkLicense()) {
+            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " ERRO DE LICENCA: Key invalida ou nao configurada!" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " Por favor, configure sua key de licenca no config.yml:" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " license.key: 'SUA-KEY-AQUI'" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " O plugin sera desabilitado." + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
+        
         getLogger().info(" [INFO] Verificando integridade dos arquivos...");
         if (!validateFiles()) {
             getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
@@ -140,9 +178,51 @@ public class Main extends JavaPlugin {
         }
         getLogger().info(ChatColor.GREEN + " [OK] Todos os arquivos verificados com sucesso!" + ChatColor.RESET);
         
+        getLogger().info(" [INFO] Executando verificacoes de seguranca...");
+        artix.artixhg.security.SecurityManager security = artix.artixhg.security.SecurityManager.getInstance();
+        artix.artixhg.security.AntiDecompiler antiDecompiler = artix.artixhg.security.AntiDecompiler.getInstance();
+        artix.artixhg.security.AntiCracker antiCracker = artix.artixhg.security.AntiCracker.getInstance();
+        artix.artixhg.security.AntiForceSource antiForceSource = artix.artixhg.security.AntiForceSource.getInstance();
+        
+        if (!security.performSecurityChecks()) {
+            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " ERRO DE SEGURANCA: Violacao de integridade detectada!" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " O plugin sera desabilitado por motivos de seguranca." + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
+        
+        if (!antiDecompiler.checkDecompiler()) {
+            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " ERRO DE SEGURANCA: Decompilador detectado!" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " O plugin sera desabilitado por motivos de seguranca." + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
+        
+        if (!antiCracker.performCrackerChecks()) {
+            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " ERRO DE SEGURANCA: Ferramentas de crack detectadas!" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " O plugin sera desabilitado por motivos de seguranca." + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
+        
+        if (!antiForceSource.performSourceProtectionChecks()) {
+            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " ERRO DE SEGURANCA: Tentativa de extracao de codigo detectada!" + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + " O plugin sera desabilitado por motivos de seguranca." + ChatColor.RESET);
+            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
+        
+        getLogger().info(ChatColor.GREEN + " [OK] Todas as verificacoes de seguranca passaram!" + ChatColor.RESET);
+        
         try {
-            this.saveDefaultConfig();
-            this.config = this.getConfig();
             loadSettings();
             
             ConfigAPI.getInstance().setup();
@@ -172,6 +252,11 @@ public class Main extends JavaPlugin {
             registerEvents();
             Manager.getInstance().initialiseRecipes();
             Manager.getInstance().initialiseAutobroadcast();
+            artix.artixhg.listeners.WorldListener.startWorldTimeTask();
+            checkBuycraftIntegration();
+            if (buycraft) {
+                artix.artixhg.integration.BuycraftIntegration.getInstance().initialize();
+            }
             Bukkit.getMessenger().registerOutgoingPluginChannel(this, "BungeeCord");
             
             getLogger().info("ArtixHG has been enabled successfully!");
@@ -230,8 +315,7 @@ public class Main extends JavaPlugin {
             
             File configFile = new File(dataFolder, "config.yml");
             if (!configFile.exists()) {
-                getLogger().severe(" [ERRO] Arquivo config.yml nao encontrado!");
-                allValid = false;
+                getLogger().warning(ChatColor.YELLOW + " [AVISO] Arquivo config.yml nao encontrado. Será criado automaticamente." + ChatColor.RESET);
             } else {
                 try {
                     FileConfiguration testConfig = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(configFile);
@@ -285,22 +369,20 @@ public class Main extends JavaPlugin {
                 if (!schematicFile.exists()) {
                     InputStream resource = getResource("schematics/" + schematicName);
                     if (resource != null) {
-                        getLogger().warning(ChatColor.YELLOW + " [AVISO] Schematic " + schematicName + " nao encontrado. Será copiado do JAR." + ChatColor.RESET);
-                        resource.close();
+                        try {
+                            java.nio.file.Files.copy(resource, schematicFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                            getLogger().info(ChatColor.GREEN + " [OK] Schematic " + schematicName + " copiado do JAR com sucesso." + ChatColor.RESET);
+                        } catch (Exception e) {
+                            getLogger().warning(ChatColor.YELLOW + " [AVISO] Nao foi possivel copiar " + schematicName + " do JAR: " + e.getMessage() + ChatColor.RESET);
+                        } finally {
+                            resource.close();
+                        }
                     } else {
                         getLogger().warning(ChatColor.YELLOW + " [AVISO] Schematic " + schematicName + " nao encontrado no JAR." + ChatColor.RESET);
                     }
                 } else if (schematicFile.length() == 0) {
                     getLogger().severe(ChatColor.RED + " [ERRO] Schematic " + schematicName + " esta vazio ou corrompido!" + ChatColor.RESET);
                     allValid = false;
-                }
-            }
-            
-            File pluginYml = new File(getDataFolder().getParentFile().getParentFile(), "plugins/" + getDescription().getName() + ".jar");
-            if (!pluginYml.exists()) {
-                File altPluginYml = new File("plugins/" + getDescription().getName() + ".jar");
-                if (!altPluginYml.exists()) {
-                    getLogger().warning(ChatColor.YELLOW + " [AVISO] Nao foi possivel verificar o arquivo JAR do plugin." + ChatColor.RESET);
                 }
             }
             
@@ -443,5 +525,9 @@ public class Main extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new cmdBuild(), this);
         Bukkit.getPluginManager().registerEvents(new cmdDano(), this);
         Bukkit.getPluginManager().registerEvents(new FOP(), this);
+        Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.ChatListener(), this);
+        Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.CommandListener(), this);
+        Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.WorldListener(), this);
+        Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.MobSpawnListener(), this);
     }
 }

@@ -352,22 +352,10 @@ public class StartingListeners implements Listener {
       headerText = org.bukkit.ChatColor.translateAlternateColorCodes('&', headerText);
       footerText = org.bukkit.ChatColor.translateAlternateColorCodes('&', footerText);
       
-      String headerJson = convertToJson(headerText);
-      String footerJson = convertToJson(footerText);
-      
-      PlayerConnection connect = ((CraftPlayer)p).getHandle().playerConnection;
-      IChatBaseComponent top = net.minecraft.server.v1_8_R3.IChatBaseComponent.ChatSerializer.a(headerJson);
-      IChatBaseComponent bottom = net.minecraft.server.v1_8_R3.IChatBaseComponent.ChatSerializer.a(footerJson);
-      PacketPlayOutPlayerListHeaderFooter packet = new PacketPlayOutPlayerListHeaderFooter(top);
-      try {
-         java.lang.reflect.Field footerField = packet.getClass().getDeclaredField("b");
-         footerField.setAccessible(true);
-         footerField.set(packet, bottom);
-      } catch (Exception ex) {
-         Main.getPlugin().getLogger().warning("Failed to set packet footer via reflection: " + ex.getMessage());
-         Main.getPlugin().getLogger().log(java.util.logging.Level.WARNING, "Packet reflection error", ex);
-      }
-      connect.sendPacket(packet);
+      artix.artixhg.api.PlaceholderAPI placeholderAPI = artix.artixhg.api.PlaceholderAPI.getInstance();
+      String headerReplaced = placeholderAPI.replacePlaceholders(headerText, p);
+      String footerReplaced = placeholderAPI.replacePlaceholders(footerText, p);
+      artix.artixhg.api.PacketAPI.getInstance().sendTabList(p, headerReplaced, footerReplaced);
    }
    
    private String replacePlaceholders(String text, Player player) {

@@ -216,33 +216,47 @@ public class Countdown {
                FeastManager.getInstance().initialiseFeast(location);
             }
 
-            if (Countdown.tempo == 2700) {
+            int finalArenaWarning = Main.getPlugin().getConfig().getInt("timers.game.final-arena-warning", 2700);
+            if (Countdown.tempo == finalArenaWarning) {
                Bukkit.broadcastMessage("§cArena final gerada em 5 minutos!");
             }
 
             if (Countdown.tempo == 3000) {
-               Bukkit.broadcastMessage("§aA arena final foi gerada!");
-               double xx = 0.0D;
-               double yx = 80.0D;
-               double zx = 0.0D;
-               Location locationx = new Location((World)Bukkit.getWorlds().get(0), xx, yx, zx);
-               ArrayList arenagrande = new ArrayList();
-
-               try {
-                  Main plugin = Main.getPlugin();
-                  if (plugin != null) {
-                     Schematic schematic = Schematic.getInstance().carregarSchematics(new File(plugin.getDataFolder(), "schematics/arenagrande.schematic"));
-                     Schematic.getInstance().generateSchematic((World)Bukkit.getWorlds().get(0), locationx, schematic, arenagrande);
-                     Player[] var13 = Bukkit.getOnlinePlayers().toArray(new Player[0]);
-                     int var12 = var13.length;
-
-                     for(int var11 = 0; var11 < var12; ++var11) {
-                        Player all = var13[var11];
-                        Location location2 = new Location((World)Bukkit.getWorlds().get(0), xx, yx + 2.0D, zx);
-                        all.teleport(location2);
-                     }
+               org.bukkit.configuration.file.FileConfiguration config = Main.getPlugin().getConfig();
+               int finalArenaTime = config.getInt("timers.game.final-arena-time", 3000);
+               if (Countdown.tempo == finalArenaTime) {
+                  Bukkit.broadcastMessage("§aA arena final foi gerada!");
+                  String worldName = config.getString("final-arena.location.world", "world");
+                  double xx = config.getDouble("final-arena.location.x", 0.0);
+                  double yx = config.getDouble("final-arena.location.y", 80.0);
+                  double zx = config.getDouble("final-arena.location.z", 0.0);
+                  String schematicName = config.getString("final-arena.schematic", "arenagrande.schematic");
+                  
+                  World world = Bukkit.getWorld(worldName);
+                  if (world == null) {
+                     world = Bukkit.getWorlds().get(0);
                   }
-               } catch (Exception var15) {
+                  
+                  Location locationx = new Location(world, xx, yx, zx);
+                  ArrayList arenagrande = new ArrayList();
+
+                  try {
+                     Main plugin = Main.getPlugin();
+                     if (plugin != null) {
+                        Schematic schematic = Schematic.getInstance().carregarSchematics(new File(plugin.getDataFolder(), "schematics/" + schematicName));
+                        Schematic.getInstance().generateSchematic(world, locationx, schematic, arenagrande);
+                        Player[] var13 = Bukkit.getOnlinePlayers().toArray(new Player[0]);
+                        int var12 = var13.length;
+
+                        for(int var11 = 0; var11 < var12; ++var11) {
+                           Player all = var13[var11];
+                           Location location2 = new Location(world, xx, yx + 2.0D, zx);
+                           all.teleport(location2);
+                        }
+                     }
+                  } catch (Exception var15) {
+                     Main.getPlugin().getLogger().warning("Erro ao gerar arena final: " + var15.getMessage());
+                  }
                }
             }
 

@@ -1,6 +1,7 @@
 package artix.artixhg.cmds.allatorycmds;
 
 import artix.artixhg.principal.Main;
+import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -12,9 +13,14 @@ public class cmdLoja implements CommandExecutor {
          return true;
       } else {
          Player player = (Player)sender;
-         if (label.equalsIgnoreCase("loja") && args.length == 0) {
+         if (label.equalsIgnoreCase("loja")) {
+            String site = Main.getPlugin().getConfig().getString("settings.site", "loja.artixdevelopment.com");
             player.sendMessage("");
-            player.sendMessage("§a" + Main.SITE);
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&b&l=== &a&lLOJA &b&l==="));
+            player.sendMessage("");
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&aSite: &e" + site));
+            player.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7Clique no link acima para acessar nossa loja!"));
+            player.sendMessage("");
          }
 
          return false;

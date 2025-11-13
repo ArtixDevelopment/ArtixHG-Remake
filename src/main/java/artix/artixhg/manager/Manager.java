@@ -89,7 +89,8 @@ public class Manager {
                return;
             }
             String message = finalMessages.get((new Random()).nextInt(finalMessages.size()));
-            message = message.replace("{site}", Main.SITE);
+            artix.artixhg.api.PlaceholderAPI placeholderAPI = artix.artixhg.api.PlaceholderAPI.getInstance();
+            message = placeholderAPI.replacePlaceholders(message);
             if (!message.isEmpty()) {
                Bukkit.broadcastMessage(message);
             }
@@ -100,10 +101,18 @@ public class Manager {
    public void startingTime() {
       Countdown.getCountDown().startingTimer();
       Main plugin = Main.getPlugin();
-      if (plugin != null && plugin.getConfig().getBoolean("Coliseu")) {
+      if (plugin != null && plugin.getConfig().getBoolean("coliseu.enabled", false)) {
          try {
+            String worldName = plugin.getConfig().getString("coliseu.location.world", "world");
+            double x = plugin.getConfig().getDouble("coliseu.location.x", -27.5);
+            double y = plugin.getConfig().getDouble("coliseu.location.y", 200.0);
+            double z = plugin.getConfig().getDouble("coliseu.location.z", -27.5);
+            World world = Bukkit.getWorld(worldName);
+            if (world == null) {
+               world = plugin.getServer().getWorlds().get(0);
+            }
             Schematic s = Schematic.getInstance().carregarSchematics(new File(plugin.getDataFolder(), "schematics/coliseu.schematic"));
-            Schematic.getInstance().generateSchematic((World)plugin.getServer().getWorlds().get(0), new Location((World)plugin.getServer().getWorlds().get(0), -27.5D, 200.0D, -27.5D), s, this.coliseu);
+            Schematic.getInstance().generateSchematic(world, new Location(world, x, y, z), s, this.coliseu);
          } catch (DataException | IOException var2) {
          }
       }
@@ -114,12 +123,16 @@ public class Manager {
    public void invincibilityTime() {
       Main.getPlugin().registerHabilitys();
       Countdown.getCountDown().invincibilityTimer();
-      if (Main.getPlugin().getConfig().getBoolean("Coliseu")) {
+      if (Main.getPlugin().getConfig().getBoolean("coliseu.enabled", false)) {
          Iterator<Block> i = this.coliseu.iterator();
 
          while(i.hasNext()) {
             Block b = i.next();
-            Iterator<Integer> var4 = Main.getPlugin().getConfig().getIntegerList("ColiseuBlocks").iterator();
+            List<Integer> blocksToRemove = Main.getPlugin().getConfig().getIntegerList("coliseu.blocks-to-remove");
+            if (blocksToRemove == null || blocksToRemove.isEmpty()) {
+               blocksToRemove = Main.getPlugin().getConfig().getIntegerList("ColiseuBlocks");
+            }
+            Iterator<Integer> var4 = blocksToRemove.iterator();
 
             while(var4.hasNext()) {
                Integer id = (Integer)var4.next();
@@ -141,11 +154,14 @@ public class Manager {
       Schematic.getInstance().removeColiseu();
       Countdown.getCountDown().cancel();
       Countdown.getCountDown().gameTimer();
+      artix.artixhg.manager.WorldBorderManager.getInstance().startBorderShrink();
    }
 
    public void endTimer() {
       Countdown.getCountDown().cancel();
       Countdown.getCountDown().endTimer();
+      artix.artixhg.manager.WorldBorderManager.getInstance().stopBorderShrink();
+      artix.artixhg.manager.WorldBorderManager.getInstance().resetBorder();
       Main.state = StateEnum.END;
    }
 

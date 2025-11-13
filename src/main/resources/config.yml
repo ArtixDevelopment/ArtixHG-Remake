@@ -1,5 +1,19 @@
+# ██████╗  ██████╗ ██╗    ██╗██╗     ███████╗███████╗███████╗    ██╗  ██╗ ██████╗ 
+# ██╔══██╗██╔═══██╗██║    ██║██║     ██╔════╝██╔════╝██╔════╝    ██║  ██║██╔════╝ 
+# ██║  ██║██║   ██║██║ █╗ ██║██║     █████╗  ███████╗███████╗    ███████║██║  ███╗
+# ██║  ██║██║   ██║██║███╗██║██║     ██╔══╝  ╚════██║╚════██║    ██╔══██║██║   ██║
+# ██████╔╝╚██████╔╝╚███╔███╔╝███████╗███████╗███████║███████║    ██║  ██║╚██████╔╝
+# ╚═════╝  ╚═════╝  ╚══╝╚══╝ ╚══════╝╚══════╝╚══════╝╚══════╝    ╚═╝  ╚═╝ ╚═════╝
+# DowlessHG by Faastyzin -ArtixDevelopment
+# https://github.com/ArtixDevelopment
+# https://discord.gg/artixdevelopment
+# https://www.artixdevelopment.com
+# https://www.artixdevelopment.com/dowlesshg
+# https://www.artixdevelopment.com/dowlesshg/
+# https://www.artixdevelopment.com/dowlesshg/
+
 settings:
-  prefix: '&bArtix&fHG'
+  prefix: '&bDowlessHG'
   ip: 1
   site: 'loja.artixdevelopment.com'
   duo-kit: true # true = DoubleKit, false = SingleKit
@@ -12,6 +26,9 @@ settings:
   event-enabled: false # true = Eventos habilitados, false = Eventos desabilitados
   buycraft-enabled: false # true = Buycraft habilitado, false = Buycraft desabilitado
   maintenance: false # true = Manutenção habilitada, false = Manutenção desabilitada
+
+license:
+  key: 'GF170-PMLFEZJPQ-04369ZJP' # Key de licença do plugin
 
 database:
   type: 'flatfile' # Opções: flatfile, mysql, mongodb
@@ -34,7 +51,7 @@ MongoDB:
 
 tablist:
   enabled: true # true = Tablist habilitado, false = Tablist desabilitado
-  header: '&b&lARTIXHG &fSeja bem vindo ao servidor!'
+  header: '&b&lDOWLESSHG &fSeja bem vindo ao servidor!'
   footer: '&f &a{site}'
   # Placeholders disponíveis:
   # {player} - Nome do jogador
@@ -159,6 +176,17 @@ final-arena:
     y: 80.0
     z: 0.0
   schematic: 'arenagrande.schematic'
+
+world:
+  time: 0
+  weather-locked: true
+  mob-spawning:
+    enabled: false
+    allowed-in-game: true
+  border:
+    shrink-speed: 1
+    shrink-interval: 60
+    damage-per-second: 1.0
 
 ranks:
   requirements:
