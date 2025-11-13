@@ -43,10 +43,30 @@ public class MysqlAPI {
          try {
             this.connection = DriverManager.getConnection(this.url_base + this.host + "/" + this.name, this.username, this.password);
             Main.getPlugin().getLogger().info("Database connection established successfully");
+            createGamesTable();
          } catch (SQLException e) {
             Main.getPlugin().getLogger().severe("Failed to connect to database: " + e.getMessage());
             Main.getPlugin().getLogger().log(Level.SEVERE, "Database connection error", e);
          }
+      }
+   }
+   
+   private void createGamesTable() {
+      try {
+         java.sql.Statement stmt = this.connection.createStatement();
+         String sql = "CREATE TABLE IF NOT EXISTS games (" +
+            "id INT AUTO_INCREMENT PRIMARY KEY, " +
+            "arena_name VARCHAR(100), " +
+            "winner VARCHAR(100), " +
+            "player_count INT, " +
+            "duration BIGINT, " +
+            "total_kills INT, " +
+            "start_time BIGINT" +
+            ")";
+         stmt.executeUpdate(sql);
+         stmt.close();
+      } catch (SQLException e) {
+         Main.getPlugin().getLogger().warning("Failed to create games table: " + e.getMessage());
       }
    }
 
@@ -71,12 +91,6 @@ public class MysqlAPI {
       }
    }
 
-   private Connection getConnection() {
-      if (!isConnected()) {
-         connection();
-      }
-      return this.connection;
-   }
 
    public void createAccount(Player p, String rank) {
       if (p == null || rank == null || rank.isEmpty()) {
@@ -223,5 +237,16 @@ public class MysqlAPI {
       }
 
       return "S/ Rank";
+   }
+   
+   public Connection getConnection() {
+      if (!isConnected()) {
+         connection();
+      }
+      return this.connection;
+   }
+   
+   public String getTable() {
+      return this.table;
    }
 }

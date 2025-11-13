@@ -23,9 +23,11 @@ public class ConfigAPI {
         loadConfig("status");
         loadConfig("bugs");
         loadConfig("messages");
+        loadConfig("arenas");
+        loadConfig("history");
     }
 
-    private void loadConfig(String name) {
+    public void loadConfig(String name) {
         File file = new File(Main.getPlugin().getDataFolder(), name + ".yml");
         if (!file.exists()) {
             try {

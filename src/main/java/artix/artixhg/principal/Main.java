@@ -10,7 +10,10 @@ import artix.artixhg.api.ConfigAPI;
 import artix.artixhg.api.MessagesAPI;
 import artix.artixhg.api.MysqlAPI;
 import artix.artixhg.cmds.allatorycmds.*;
+import artix.artixhg.cmds.allatorycmds.cmdHG;
+import artix.artixhg.cmds.allatorycmds.cmdHistory;
 import artix.artixhg.cmds.allatorycmds.cmdMiniartix;
+import artix.artixhg.cmds.allatorycmds.cmdTell;
 import artix.artixhg.cmds.kitcmds.cmdForcekit;
 import artix.artixhg.cmds.kitcmds.cmdGiveitem;
 import artix.artixhg.cmds.kitcmds.cmdKit;
@@ -26,6 +29,8 @@ import artix.artixhg.cmds.servercmds.cmdFinalbattle;
 import artix.artixhg.cmds.servercmds.cmdForcefeast;
 import artix.artixhg.cmds.servercmds.cmdPickup;
 import artix.artixhg.cmds.servercmds.cmdPvP;
+import artix.artixhg.cmds.servercmds.cmdArenaConfig;
+import artix.artixhg.cmds.servercmds.cmdManutence;
 import artix.artixhg.cmds.servercmds.cmdSetip;
 import artix.artixhg.cmds.servercmds.cmdSpect;
 import artix.artixhg.cmds.staffcmds.cmdAdmin;
@@ -37,6 +42,7 @@ import artix.artixhg.cmds.staffcmds.cmdInvsee;
 import artix.artixhg.cmds.staffcmds.cmdKitready;
 import artix.artixhg.cmds.staffcmds.cmdPrision;
 import artix.artixhg.cmds.staffcmds.cmdStart;
+import artix.artixhg.cmds.staffcmds.cmdHGAdmin;
 import artix.artixhg.cmds.staffcmds.cmdTempo;
 import artix.artixhg.inventorys.InventoryKit;
 import artix.artixhg.inventorys.InventoryKit2;
@@ -142,6 +148,13 @@ public class Main extends JavaPlugin {
             ConfigAPI.getInstance().setup();
             MessagesAPI.getInstance().setup();
             
+            String dbType = getConfig().getString("database.type", "flatfile").toLowerCase();
+            if (dbType.equals("mongodb")) {
+                String connectionString = getConfig().getString("MongoDB.connection-string", "mongodb://localhost:27017");
+                String databaseName = getConfig().getString("MongoDB.database", "artixhg");
+                artix.artixhg.api.MongoDBAPI.getInstance().connect(connectionString, databaseName);
+            }
+            
             World world = Bukkit.getWorlds().isEmpty() ? null : Bukkit.getWorlds().get(0);
             if (world != null) {
                 List<Entity> entities = new ArrayList<>(world.getEntities());
@@ -153,6 +166,7 @@ public class Main extends JavaPlugin {
             }
             
             Manager.getInstance().setupConfigs();
+            artix.artixhg.manager.ArenaManager.getInstance().loadArenas();
             Manager.getInstance().startingTime();
             registerCmds();
             registerEvents();
@@ -179,6 +193,10 @@ public class Main extends JavaPlugin {
             }
         } catch (Exception e) {
             getLogger().warning("Error during shutdown: " + e.getMessage());
+        }
+        
+        if (artix.artixhg.api.MongoDBAPI.getInstance().isConnected()) {
+            artix.artixhg.api.MongoDBAPI.getInstance().disconnect();
         }
     }
 
@@ -369,6 +387,13 @@ public class Main extends JavaPlugin {
         CommandArg.registerCommand(this, "skit", new cmdSKit());
         CommandArg.registerCommand(this, "kit", new cmdKit());
         CommandArg.registerCommand(this, "pvp", new cmdPvP());
+        CommandArg.registerCommand(this, "manutencao", new cmdManutence());
+        CommandArg.registerCommand(this, "hg", new cmdHG());
+        CommandArg.registerCommand(this, "hgadmin", new cmdHGAdmin());
+        CommandArg.registerCommand(this, "tell", new cmdTell());
+        CommandArg.registerCommand(this, "arena", new cmdArenaConfig());
+        CommandArg.registerCommand(this, "history", new cmdHistory());
+        CommandArg.registerCommand(this, "historico", new cmdHistory());
     }
 
     public void registerHabilitys() {

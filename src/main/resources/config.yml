@@ -13,6 +13,35 @@ settings:
   buycraft-enabled: false # true = Buycraft habilitado, false = Buycraft desabilitado
   maintenance: false # true = Manutenção habilitada, false = Manutenção desabilitada
 
+database:
+  type: 'flatfile' # Opções: flatfile, mysql, mongodb
+  # Se usar flatfile, os dados serão salvos em status.yml
+  # Se usar mysql, configure a seção Mysql abaixo
+  # Se usar mongodb, configure a seção MongoDB abaixo
+
+Mysql:
+  ativar: false
+  host: 'localhost'
+  port: 3306
+  database: 'artixhg'
+  username: 'root'
+  password: ''
+  table: 'players'
+
+MongoDB:
+  connection-string: 'mongodb://localhost:27017'
+  database: 'artixhg'
+
+tablist:
+  enabled: true # true = Tablist habilitado, false = Tablist desabilitado
+  header: '&b&lARTIXHG &fSeja bem vindo ao servidor!'
+  footer: '&f &a{site}'
+  # Placeholders disponíveis:
+  # {player} - Nome do jogador
+  # {site} - Site do servidor (configurado em settings.site)
+  # {online} - Número de jogadores online
+  # {max} - Número máximo de jogadores
+
 chat:
   format: '{rank} &7{player}&7: &f{message}'
   spam-delay: 80
@@ -163,10 +192,16 @@ ranks:
   rewards:
     win:
       coins: 100
+      exp: 50
       message: '&aVocê ganhou a partida! &e+{coins} coins'
     kill:
       coins: 5
+      exp: 5
       message: '&aKill! &e+{coins} coins'
+    participation:
+      coins: 10
+      exp: 10
+      message: '&aVocê participou da partida! &e+{coins} coins'
     rank-upgrade:
       coins: 50
       message: '&aVocê subiu de rank! &e+{coins} coins'
@@ -177,6 +212,51 @@ autobroadcast:
   messages:
     - '&b&lARTIXHG &7» &aVisite nossa loja: {site}'
     - '&b&lARTIXHG &7» &aUse /kit para selecionar seu kit!'
+
+kits:
+  prices:
+    achilles: 1000
+    anchor: 1000
+    fireman: 500
+    fisherman: 500
+    flash: 1500
+    blink: 1500
+    launcher: 1200
+    grappler: 1200
+    lumberjack: 800
+    endermage: 800
+    madman: 2000
+    ninja: 2000
+    phantom: 1800
+    stomper: 1800
+    deshfire: 2500
+    sonic: 2500
+    gladiator: 3000
+    specialist: 1000
+    snail: 1000
+    poseidon: 1500
+    viking: 1500
+    vacuum: 2000
+    tank: 2000
+    viper: 2200
+    thor: 2200
+    hulk: 1800
+    monk: 1800
+    archer: 1000
+    boxer: 1000
+    magma: 800
+    miner: 800
+    kangaroo: 1200
+    copycat: 1000
+    cultivator: 1000
+    demoman: 1500
+    forger: 1500
+    timelord: 3000
+    reaper: 3000
+    worm: 800
+    surprise: 800
+    weakhand: 2000
+    ajnin: 2000
 
 world:
   time: 0

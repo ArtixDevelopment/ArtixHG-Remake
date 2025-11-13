@@ -25,6 +25,7 @@ public class Countdown {
    private static BukkitTask task = null;
    private static int tempo;
    private static int temporestart;
+   private static long gameStartTime = 0;
 
    public static Countdown getCountDown() {
       return c;
@@ -79,9 +80,12 @@ public class Countdown {
                   for(int var2 = 0; var2 < var3; ++var2) {
                      Player players = var4[var2];
                      if (players.getInventory().contains(Material.COMPASS)) {
-                        // Give starting items
                         players.getInventory().clear();
-                        players.getInventory().setItem(0, new ItemStack(Material.CHEST));
+                        ItemStack chest = new ItemStack(Material.CHEST);
+                        org.bukkit.inventory.meta.ItemMeta chestMeta = chest.getItemMeta();
+                        chestMeta.setDisplayName("§aSelecionar kit");
+                        chest.setItemMeta(chestMeta);
+                        players.getInventory().setItem(0, chest);
                         players.updateInventory();
                         Countdown.this.sound(players, Sound.BURP);
                      }
@@ -171,6 +175,7 @@ public class Countdown {
    }
 
    public void gameTimer() {
+      gameStartTime = System.currentTimeMillis();
       Main.state = StateEnum.GAME;
       this.cancel();
       tempo = 0;
@@ -276,6 +281,13 @@ public class Countdown {
 
    public Integer getTime() {
       return tempo;
+   }
+   
+   public long getGameTime() {
+      if (gameStartTime == 0) {
+         return 0;
+      }
+      return (System.currentTimeMillis() - gameStartTime) / 1000;
    }
 
    public String Timer(int i) {

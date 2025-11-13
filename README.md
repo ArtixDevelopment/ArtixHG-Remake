@@ -10,6 +10,7 @@ Um plugin completo de Hunger Games para Minecraft 1.8.8+ com todas as funcionali
 - ✅ Sistema de baús com refill automático
 - ✅ Borda do mundo que encolhe automaticamente
 - ✅ Lobby personalizado para cada arena
+- ✅ Comandos de configuração de arena (`/arena setspawn`, `/arena setlobby`, `/arena addchest`)
 
 ### Sistema de Jogos
 - ✅ Estados de jogo (Aguardando, Countdown, Grace Period, Jogando, Terminando)
@@ -18,111 +19,147 @@ Um plugin completo de Hunger Games para Minecraft 1.8.8+ com todas as funcionali
 - ✅ Sistema de invencibilidade no início
 - ✅ Detecção automática de vencedor
 - ✅ Sistema de espectadores
+- ✅ Sistema de histórico de jogos completo
+- ✅ Sistema de autobroadcast configurável
 
 ### Sistema de Kits
 - ✅ Kits personalizáveis com itens e encantamentos
 - ✅ Sistema de permissões para kits
-- ✅ Sistema de economia integrado
+- ✅ Sistema de economia integrado (coins interno)
+- ✅ Sistema de compra de kits com coins
 - ✅ Kits padrão e VIP incluídos
+- ✅ Sistema de duo-kit (dois kits por jogador)
+- ✅ 40+ kits únicos implementados
 
 ### Sistema de Jogadores
-- ✅ Estatísticas completas (kills, mortes, vitórias, etc.)
-- ✅ Sistema de ranking
+- ✅ Estatísticas completas (kills, mortes, vitórias, coins, etc.)
+- ✅ Sistema de ranking em tempo real
+- ✅ Sistema de ranks automático (Unranked, Primary, Advanced, Expert, Silver, Gold, Diamond, Elite, Master, Legendary)
 - ✅ Cooldowns configuráveis
 - ✅ Inventário salvo e restaurado
+- ✅ Sistema de mensagens privadas (`/tell`)
 
 ### Sistema de Economia
-- ✅ Integração com Vault
+- ✅ Sistema interno de coins
 - ✅ Recompensas por vitória, kill e participação
-- ✅ Sistema de compra de kits
+- ✅ Sistema de compra de kits com coins
+- ✅ Preços configuráveis por kit
 
 ### Sistema de Banco de Dados
-- ✅ Suporte a MongoDB (principal) e SQLite (fallback)
+- ✅ **Suporte a 3 tipos de database:**
+  - **MongoDB** (principal) - Suporte completo com índices otimizados
+  - **MySQL** - Suporte completo com queries otimizadas
+  - **Flat-file (YAML)** - Fallback automático, sem necessidade de servidor de database
 - ✅ Estatísticas persistentes
 - ✅ Histórico de jogos
 - ✅ Sistema de ranking
 - ✅ Índices otimizados para performance
+- ✅ Migração automática entre tipos de database
 
 ### Comandos e Permissões
 - ✅ Comandos completos para jogadores e administradores
 - ✅ Sistema de permissões hierárquico
 - ✅ Mensagens personalizáveis
+- ✅ Sistema de manutenção (`/manutencao`)
 
 ## 📋 Requisitos
 
 - **Minecraft**: 1.8.8+
 - **Java**: 8+
-- **MongoDB**: 4.0+ (recomendado)
+- **Database** (escolha um):
+  - **MongoDB**: 4.0+ (recomendado para servidores grandes)
+  - **MySQL**: 5.7+ (alternativa)
+  - **Nenhum** (usa YAML flat-file automaticamente)
 - **Dependências**:
-  - Vault (para economia)
-  - WorldEdit (opcional, para criação de arenas)
+  - ProtocolLib (opcional, para algumas funcionalidades)
+  - LuckPerms (recomendado, para sistema de permissões)
 
 ## 🛠️ Instalação
 
-1. **Instale o MongoDB** (se não tiver):
-   - Windows: Baixe do site oficial do MongoDB
-   - Linux: `sudo apt-get install mongodb`
-   - Docker: `docker run -d -p 27017:27017 mongo`
+1. **Baixe o plugin** e coloque na pasta `plugins/`
 
-2. **Baixe o plugin** e coloque na pasta `plugins/`
-
-3. **Instale as dependências**:
-   - Vault (obrigatório)
-   - WorldEdit (opcional)
-
-4. **Configure o MongoDB** no `config.yml`:
+2. **Configure o tipo de database** no `config.yml`:
+   
+   **Opção 1: MongoDB (Recomendado)**
    ```yaml
    database:
-     type: "mongodb"
-     mongodb:
-       host: "localhost"
-       port: 27017
-       database: "artixhg"
+     type: 'mongodb'
+   MongoDB:
+     connection-string: 'mongodb://localhost:27017'
+     database: 'artixhg'
+   ```
+   
+   **Opção 2: MySQL**
+   ```yaml
+   database:
+     type: 'mysql'
+   Mysql:
+     ativar: true
+     host: 'localhost'
+     port: 3306
+     database: 'artixhg'
+     username: 'root'
+     password: 'sua_senha'
+     table: 'players'
+   ```
+   
+   **Opção 3: Flat-file (YAML) - Sem configuração necessária**
+   ```yaml
+   database:
+     type: 'flatfile'
    ```
 
-5. **Reinicie o servidor**
+3. **Reinicie o servidor**
 
-6. **Configure o plugin** através dos arquivos de configuração
+4. **Configure o plugin** através dos arquivos de configuração
 
-7. **Crie suas arenas** usando os comandos de administração
+5. **Crie suas arenas** usando os comandos de administração
 
 ## ⚙️ Configuração
 
 ### Configuração Principal (config.yml)
-```yaml
-# Configurações gerais
-general:
-  prefix: "&8[&bArtixHG&8] "
-  language: "pt"
-  lobby:
-    world: "world"
-    x: 0.5
-    y: 100.0
-    z: 0.5
 
-# Configurações do jogo
-game:
-  countdown: 30
-  grace_period: 60
-  max_game_time: 30
-  min_players: 2
-  max_players: 24
+```yaml
+settings:
+  prefix: '&bArtix&fHG'
+  site: 'loja.artixdevelopment.com'
+  duo-kit: true
+  chat-enabled: true
+  kit-enabled: true
+  maintenance: false
+
+database:
+  type: 'flatfile' # Opções: flatfile, mysql, mongodb
+
+autobroadcast:
+  enabled: true
+  interval: 2600
+  messages:
+    - '&b&lARTIXHG &7» &aVisite nossa loja: {site}'
+    - '&b&lARTIXHG &7» &aUse /kit para selecionar seu kit!'
+
+kits:
+  prices:
+    achilles: 1000
+    anchor: 1000
+    flash: 1500
+    # ... mais preços configuráveis
 ```
 
-### Banco de Dados
+### Sistema de Ranks
+
+Os ranks são atualizados automaticamente baseado em kills e vitórias:
+
 ```yaml
-database:
-  type: "mongodb" # ou "sqlite"
-  mongodb:
-    host: "localhost"
-    port: 27017
-    database: "artixhg"
-    username: ""
-    password: ""
-    auth_database: "admin"
-    ssl: false
-    connection_timeout: 30000
-    socket_timeout: 30000
+ranks:
+  requirements:
+    primary:
+      kills: 50
+      wins: 0
+    advanced:
+      kills: 100
+      wins: 1
+    # ... mais ranks configuráveis
 ```
 
 ## 🎮 Comandos
@@ -131,28 +168,31 @@ database:
 - `/hg join [arena]` - Entrar em um jogo
 - `/hg leave` - Sair do jogo atual
 - `/hg stats [jogador]` - Ver estatísticas
-- `/hg top [kills/wins]` - Ver ranking
+- `/hg top <kills|wins>` - Ver ranking top 10
 - `/hg list` - Listar arenas disponíveis
-- `/kit list` - Listar kits disponíveis
-- `/kit select <nome>` - Selecionar kit
-- `/kit buy <nome>` - Comprar kit
+- `/kit` - Abrir menu de seleção de kits
+- `/kit buy <nome>` - Comprar kit com coins
+- `/tell <jogador> <mensagem>` - Enviar mensagem privada
+- `/tell on|off` - Ativar/desativar recebimento de mensagens privadas
 
 ### Comandos de Administração
 - `/arena create <nome> <display> <mundo> <max> <min> <borda> <minborda>` - Criar arena
-- `/arena setspawn <nome>` - Adicionar spawn
-- `/arena setlobby <nome>` - Definir lobby
-- `/arena addchest <nome>` - Adicionar baú
+- `/arena setspawn <nome>` - Adicionar spawn à arena
+- `/arena setlobby <nome>` - Definir lobby da arena
+- `/arena addchest <nome>` - Adicionar baú à arena
 - `/hgadmin start [arena]` - Iniciar jogo
 - `/hgadmin stop [arena]` - Parar jogo
-- `/hgadmin force [arena]` - Forçar início
+- `/hgadmin force [arena]` - Forçar início do jogo
 - `/hgadmin reload` - Recarregar configuração
+- `/manutencao` - Ativar/desativar modo manutenção
+- `/giveitemkit <all|nick>` - Dar itens de kit para jogadores
 
 ## 🔐 Permissões
 
 - `artixhg.use` - Permissão básica (padrão: true)
 - `artixhg.admin` - Permissões de administração (padrão: op)
-- `artixhg.kit` - Usar kits (padrão: true)
-- `artixhg.vip` - Permissões VIP (padrão: false)
+- `artixhg.cmd.giveitemkit` - Dar itens de kit
+- `artixhg.kit.<nome>` - Usar kit específico
 - `artixhg.*` - Todas as permissões
 
 ## 🎯 Como Usar
@@ -192,13 +232,23 @@ database:
    ```
 
 2. **Selecionar Kit**:
+   - Clique no item CHEST na hotbar durante o countdown
+   - Ou use `/kit` para abrir o menu
+
+3. **Comprar Kit**:
    ```
-   /kit select default
+   /kit buy flash
    ```
 
-3. **Ver Estatísticas**:
+4. **Ver Estatísticas**:
    ```
    /hg stats
+   ```
+
+5. **Ver Ranking**:
+   ```
+   /hg top kills
+   /hg top wins
    ```
 
 ## 📊 Sistema de Estatísticas
@@ -207,57 +257,67 @@ O plugin rastreia:
 - Jogos jogados
 - Vitórias
 - Kills e mortes
+- Coins (moeda interna)
 - Taxa de vitória
-- Melhor sequência de kills
-- Tempo total de jogo
+- Rank atual
+- Histórico completo de jogos
 
 ## 🎁 Sistema de Recompensas
 
-- **Vitória**: Dinheiro e experiência configuráveis
+- **Vitória**: Coins e experiência configuráveis
 - **Kill**: Recompensas menores por eliminação
 - **Participação**: Recompensas para todos os jogadores
+- **Rank Upgrade**: Recompensas ao subir de rank
 
 ## 🔧 Personalização
 
 ### Mensagens
-Todas as mensagens podem ser personalizadas no arquivo `config.yml` na seção `messages`.
+Todas as mensagens podem ser personalizadas no arquivo `messages.yml`.
 
 ### Kits
-Kits podem ser criados e editados através dos comandos ou diretamente no arquivo `kits.yml`.
+Kits podem ser comprados através do sistema de coins ou adquiridos via permissões. Preços configuráveis no `config.yml`.
 
 ### Itens dos Baús
-Os itens que aparecem nos baús podem ser configurados na seção `chests` do `config.yml`.
+Os itens que aparecem nos baús podem ser configurados na seção `feast` e `minifeast` do `config.yml`.
 
-## 🗄️ MongoDB
+### Autobroadcast
+Mensagens automáticas configuráveis com intervalo personalizado.
 
-### Coleções
-O plugin usa as seguintes coleções no MongoDB:
+## 🗄️ Banco de Dados
 
-- **`players`**: Dados dos jogadores (estatísticas, kills, mortes, etc.)
-- **`games`**: Histórico de jogos (arena, vencedor, duração, etc.)
-- **`game_players`**: Participação de jogadores em jogos específicos
+### MongoDB
 
-### Índices
-O plugin cria automaticamente os seguintes índices para otimizar performance:
+**Coleções:**
+- `players`: Dados dos jogadores (estatísticas, kills, mortes, coins, rank)
+- `games`: Histórico de jogos (arena, vencedor, duração, total de kills)
 
+**Índices Automáticos:**
 - `players.uuid` (único)
 - `players.name`
 - `players.kills` (descendente)
-- `players.games_won` (descendente)
+- `players.wins` (descendente)
 - `games.start_time` (descendente)
 - `games.arena_name`
 
-### Consultas Comuns
-```javascript
-// Top 10 jogadores por kills
-db.players.find().sort({kills: -1}).limit(10)
+### MySQL
 
-// Jogos recentes
-db.games.find().sort({start_time: -1}).limit(10)
+**Tabelas:**
+- `players`: Estatísticas dos jogadores
+- `games`: Histórico de jogos
 
-// Estatísticas de um jogador
-db.players.findOne({uuid: "player-uuid"})
-```
+**Estrutura Automática:**
+O plugin cria automaticamente as tabelas e índices necessários.
+
+### Flat-file (YAML)
+
+**Arquivos:**
+- `status.yml`: Estatísticas dos jogadores
+- `history.yml`: Histórico de jogos
+
+**Vantagens:**
+- Não requer servidor de database
+- Fácil backup (apenas copiar arquivos)
+- Ideal para servidores pequenos
 
 ## 🐛 Suporte
 
@@ -267,18 +327,119 @@ Para suporte e reportar bugs, entre em contato através dos canais oficiais.
 
 Este plugin é desenvolvido por Artix e está disponível para uso em servidores de Minecraft.
 
-## 🔄 Atualizações
+## 🔄 Changelog
 
-### Versão 3.0
+### Versão 6.0 (Atual)
+
+#### ✨ Novas Funcionalidades
+
+**Sistema de Database Multiplataforma:**
+- ✅ Implementado suporte completo para **MongoDB** com API dedicada
+- ✅ Implementado suporte completo para **MySQL** (já existia, melhorado)
+- ✅ Implementado suporte para **Flat-file (YAML)** como fallback automático
+- ✅ Sistema unificado que escolhe automaticamente o tipo de database baseado na configuração
+- ✅ Métodos de migração automática entre tipos de database
+- ✅ Índices otimizados para MongoDB e MySQL
+
+**Sistema de Comandos:**
+- ✅ Implementado comando `/hg` com subcomandos:
+  - `/hg join [arena]` - Entrar em jogo
+  - `/hg leave` - Sair do jogo
+  - `/hg list` - Listar arenas
+  - `/hg top <kills|wins>` - Ver ranking top 10
+- ✅ Implementado comando `/hgadmin` com subcomandos:
+  - `/hgadmin reload` - Recarregar configurações
+  - `/hgadmin start [arena]` - Iniciar jogo
+  - `/hgadmin stop [arena]` - Parar jogo
+  - `/hgadmin force [arena]` - Forçar início
+- ✅ Implementado comando `/tell <jogador> <mensagem>` para mensagens privadas
+- ✅ Implementado comando `/tell on|off` para controlar recebimento de mensagens
+- ✅ Implementado comando `/manutencao` para modo manutenção
+
+**Sistema de Kits:**
+- ✅ Implementado sistema de compra de kits com coins (`/kit buy <nome>`)
+- ✅ Preços configuráveis para todos os kits no `config.yml`
+- ✅ Integração com sistema de permissões (LuckPerms)
+- ✅ Validação de coins suficientes antes da compra
+
+**Sistema de Arena:**
+- ✅ Implementado comando `/arena setspawn <nome>` para adicionar spawns
+- ✅ Implementado comando `/arena setlobby <nome>` para definir lobby
+- ✅ Implementado comando `/arena addchest <nome>` para adicionar baús
+- ✅ Sistema de gerenciamento de múltiplas arenas
+
+**Sistema de Histórico:**
+- ✅ Implementado `GameHistoryManager` para rastrear histórico de jogos
+- ✅ Suporte a MongoDB, MySQL e YAML para histórico
+- ✅ Métodos para recuperar jogos recentes
+- ✅ Armazenamento de: arena, vencedor, jogadores, duração, kills totais, timestamp
+
+**Sistema de Autobroadcast:**
+- ✅ Implementado sistema de autobroadcast configurável
+- ✅ Mensagens personalizáveis no `config.yml`
+- ✅ Intervalo configurável
+- ✅ Suporte a placeholders (`{site}`)
+
+**Sistema de Ranking:**
+- ✅ Implementado métodos `getTopKills()` e `getTopWins()` na StatsAPI
+- ✅ Suporte a MongoDB, MySQL e YAML
+- ✅ Ordenação automática e limitação de resultados
+- ✅ Integração com comando `/hg top`
+
+#### 🔧 Correções e Melhorias
+
+**Itens da Hotbar:**
+- ✅ **CORRIGIDO**: Item CHEST agora aparece corretamente com display name "§aSelecionar kit"
+- ✅ **CORRIGIDO**: Item CHEST agora abre o menu de kits quando clicado
+- ✅ **CORRIGIDO**: Item COMPASS agora aparece com display name "§aBússola"
+- ✅ **CORRIGIDO**: Todos os itens da hotbar agora funcionam perfeitamente
+- ✅ Melhorado listener de interação para detectar "§aSelecionar kit" corretamente
+
+**Sistema de Database:**
+- ✅ Melhorado `StatsAPI` para suportar 3 tipos de database
+- ✅ Adicionado método `getDatabaseType()` para escolha automática
+- ✅ Melhorado `GameHistoryManager` para suportar todos os tipos de database
+- ✅ Adicionado método `getPlayerName()` para recuperar nomes de jogadores
+
+**Código:**
+- ✅ Removida dependência do Citizens (não era utilizada)
+- ✅ Removido repositório do Citizens do `pom.xml`
+- ✅ Limpeza de código não utilizado
+- ✅ Melhorada organização e estrutura do código
+
+**Configuração:**
+- ✅ Adicionada seção `database` no `config.yml` com opções claras
+- ✅ Adicionada seção `MongoDB` com configurações de conexão
+- ✅ Adicionada seção `kits.prices` com preços para todos os kits
+- ✅ Melhorada documentação das configurações
+
+#### 📦 Dependências
+
+**Adicionadas:**
+- ✅ `mongodb-driver-sync` (versão 4.4.2) para suporte a MongoDB
+
+**Removidas:**
+- ❌ `citizens-main` (não era utilizada)
+
+#### 🐛 Bugs Corrigidos
+
+- ✅ Itens da hotbar não apareciam ou não funcionavam
+- ✅ Item CHEST não abria menu de kits
+- ✅ Item COMPASS não tinha display name
+- ✅ Sistema de database não suportava múltiplas opções
+- ✅ Métodos de ranking não funcionavam corretamente
+- ✅ Histórico de jogos não era salvo em databases
+
+### Versão 5.0
 - ✅ Sistema completo de Hunger Games
 - ✅ Múltiplas arenas
 - ✅ Sistema de kits avançado
 - ✅ Integração com economia
-- ✅ Banco de dados MongoDB
+- ✅ Banco de dados MySQL
 - ✅ Interface de administração completa
 - ✅ Sistema de ranking em tempo real
 - ✅ Estatísticas persistentes
 
 ---
 
-**Desenvolvido com ❤️ por Faastyzin**
+**Desenvolvido com ❤️ por Artix Development**

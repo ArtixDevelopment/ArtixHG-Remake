@@ -118,9 +118,12 @@ public class StartingListeners implements Listener {
 
          Manager.getInstance().updatePlayerSuffix(p);
 
-         // Give starting items
          p.getInventory().clear();
-         p.getInventory().setItem(0, new ItemStack(Material.CHEST));
+         ItemStack chest = new ItemStack(Material.CHEST);
+         org.bukkit.inventory.meta.ItemMeta chestMeta = chest.getItemMeta();
+         chestMeta.setDisplayName("§aSelecionar kit");
+         chest.setItemMeta(chestMeta);
+         p.getInventory().setItem(0, chest);
          p.updateInventory();
       }
 
@@ -335,9 +338,26 @@ public class StartingListeners implements Listener {
    @EventHandler
    public void onPlayerConnect(PlayerJoinEvent e) {
       Player p = e.getPlayer();
+      
+      if (!Main.getPlugin().getConfig().getBoolean("tablist.enabled", true)) {
+         return;
+      }
+      
+      String headerText = Main.getPlugin().getConfig().getString("tablist.header", "&b&lARTIXHG &fSeja bem vindo ao servidor!");
+      String footerText = Main.getPlugin().getConfig().getString("tablist.footer", "&f &a{site}");
+      
+      headerText = replacePlaceholders(headerText, p);
+      footerText = replacePlaceholders(footerText, p);
+      
+      headerText = org.bukkit.ChatColor.translateAlternateColorCodes('&', headerText);
+      footerText = org.bukkit.ChatColor.translateAlternateColorCodes('&', footerText);
+      
+      String headerJson = convertToJson(headerText);
+      String footerJson = convertToJson(footerText);
+      
       PlayerConnection connect = ((CraftPlayer)p).getHandle().playerConnection;
-      IChatBaseComponent top = net.minecraft.server.v1_8_R3.IChatBaseComponent.ChatSerializer.a("{'extra': [{text: ' §fSeja bem vindo ao servidor!', color: 'aqua'}],'color': gold, 'text': '§b§lARTIXHG'}");
-      IChatBaseComponent bottom = net.minecraft.server.v1_8_R3.IChatBaseComponent.ChatSerializer.a("{'extra': [{'text': 'loja.artixdevelopment.com', 'underline': 'true'}], 'color': 'green', 'text': '§f §a'}");
+      IChatBaseComponent top = net.minecraft.server.v1_8_R3.IChatBaseComponent.ChatSerializer.a(headerJson);
+      IChatBaseComponent bottom = net.minecraft.server.v1_8_R3.IChatBaseComponent.ChatSerializer.a(footerJson);
       PacketPlayOutPlayerListHeaderFooter packet = new PacketPlayOutPlayerListHeaderFooter(top);
       try {
          java.lang.reflect.Field footerField = packet.getClass().getDeclaredField("b");
@@ -348,6 +368,25 @@ public class StartingListeners implements Listener {
          Main.getPlugin().getLogger().log(java.util.logging.Level.WARNING, "Packet reflection error", ex);
       }
       connect.sendPacket(packet);
+   }
+   
+   private String replacePlaceholders(String text, Player player) {
+      text = text.replace("{player}", player.getName());
+      text = text.replace("{site}", Main.getPlugin().getConfig().getString("settings.site", "loja.artixdevelopment.com"));
+      text = text.replace("{online}", String.valueOf(Bukkit.getOnlinePlayers().size()));
+      text = text.replace("{max}", String.valueOf(Bukkit.getMaxPlayers()));
+      return text;
+   }
+   
+   private String convertToJson(String text) {
+      if (text == null || text.isEmpty()) {
+         return "{'text': ''}";
+      }
+      
+      text = text.replace("'", "\\'");
+      text = text.replace("\\", "\\\\");
+      
+      return "{'text': '" + text + "'}";
    }
 
    @EventHandler

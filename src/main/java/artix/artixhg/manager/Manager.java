@@ -68,16 +68,33 @@ public class Manager {
    }
 
    public void initialiseAutobroadcast() {
-      // Temporarily disabled to reduce server load
-      // Bukkit.getServer().getScheduler().scheduleSyncRepeatingTask(Main.getPlugin(), new Runnable() {
-      //    public void run() {
-      //       String[] messages = new String[]{"§b§lARTIXHG §7» §aVisite nossa loja: " + Main.SITE, "§b§lARTIXHG §7» §aUse /kit para selecionar seu kit!"};
-      //       String message = messages[(new Random()).nextInt(messages.length)];
-      //       if (!message.isEmpty()) {
-      //          Bukkit.broadcastMessage(message);
-      //       }
-      //    }
-      // }, 20L, 2600L);
+      if (!Main.getPlugin().getConfig().getBoolean("autobroadcast.enabled", true)) {
+         return;
+      }
+      
+      int interval = Main.getPlugin().getConfig().getInt("autobroadcast.interval", 2600);
+      java.util.List<String> messages = Main.getPlugin().getConfig().getStringList("autobroadcast.messages");
+      
+      if (messages.isEmpty()) {
+         messages = new java.util.ArrayList<>();
+         messages.add("§b§lARTIXHG §7» §aVisite nossa loja: " + Main.SITE);
+         messages.add("§b§lARTIXHG §7» §aUse /kit para selecionar seu kit!");
+      }
+      
+      final java.util.List<String> finalMessages = messages;
+      
+      new BukkitRunnable() {
+         public void run() {
+            if (finalMessages.isEmpty()) {
+               return;
+            }
+            String message = finalMessages.get((new Random()).nextInt(finalMessages.size()));
+            message = message.replace("{site}", Main.SITE);
+            if (!message.isEmpty()) {
+               Bukkit.broadcastMessage(message);
+            }
+         }
+      }.runTaskTimer(Main.getPlugin(), 20L, interval * 20L);
    }
 
    public void startingTime() {
@@ -138,9 +155,13 @@ public class Manager {
       }
       
       java.util.List<Player> alivePlayers = new java.util.ArrayList<>();
+      java.util.List<Player> allPlayers = new java.util.ArrayList<>();
       for (Player player : Bukkit.getOnlinePlayers()) {
          if (PlayerAPI.getInstance().hasPlayer(player) && !player.hasPermission(Permission.getInstance().SPECT)) {
-            alivePlayers.add(player);
+            allPlayers.add(player);
+            if (player.isOnline() && !player.isDead()) {
+               alivePlayers.add(player);
+            }
          }
       }
       
@@ -150,9 +171,48 @@ public class Manager {
          StatsAPI.getInstance().addWins(winner, 1);
          updateRank(winner);
          
+         java.util.List<String> playerNames = new java.util.ArrayList<>();
+         for (Player p : allPlayers) {
+            playerNames.add(p.getName());
+         }
+         
+         long gameDuration = artix.artixhg.utils.Countdown.getCountDown().getGameTime();
+         int totalKills = 0;
+         for (Player p : allPlayers) {
+            totalKills += StatsAPI.getInstance().getKills(p);
+         }
+         
+         String arenaName = artix.artixhg.manager.ArenaManager.getInstance().getCurrentArena();
+         if (arenaName == null) arenaName = "default";
+         
+         artix.artixhg.manager.GameHistoryManager.getInstance().saveGame(
+            arenaName, winner.getName(), playerNames, gameDuration, totalKills
+         );
+         
+         giveParticipationRewards(allPlayers, winner);
+         
          Bukkit.broadcastMessage("§a§l" + winner.getName() + " §a§lGANHOU A PARTIDA!");
          endTimer();
       } else if (alivePlayers.size() == 0) {
+         java.util.List<String> playerNames = new java.util.ArrayList<>();
+         for (Player p : allPlayers) {
+            playerNames.add(p.getName());
+         }
+         
+         long gameDuration = artix.artixhg.utils.Countdown.getCountDown().getGameTime();
+         int totalKills = 0;
+         for (Player p : allPlayers) {
+            totalKills += StatsAPI.getInstance().getKills(p);
+         }
+         
+         String arenaName = artix.artixhg.manager.ArenaManager.getInstance().getCurrentArena();
+         if (arenaName == null) arenaName = "default";
+         
+         artix.artixhg.manager.GameHistoryManager.getInstance().saveGame(
+            arenaName, "Ninguém", playerNames, gameDuration, totalKills
+         );
+         
+         giveParticipationRewards(allPlayers, null);
          endTimer();
       }
    }
@@ -160,21 +220,63 @@ public class Manager {
    private void giveWinRewards(Player winner) {
       org.bukkit.configuration.file.FileConfiguration config = Main.getPlugin().getConfig();
       int coins = config.getInt("ranks.rewards.win.coins", 100);
+      int exp = config.getInt("ranks.rewards.win.exp", 0);
+      
       StatsAPI.getInstance().addCoins(winner, coins);
+      if (exp > 0) {
+         winner.giveExp(exp);
+      }
       
       String message = config.getString("ranks.rewards.win.message", "&aVocê ganhou a partida! &e+{coins} coins");
       message = message.replace("{coins}", String.valueOf(coins));
+      if (exp > 0) {
+         message += " &e+{exp} XP";
+         message = message.replace("{exp}", String.valueOf(exp));
+      }
       winner.sendMessage(org.bukkit.ChatColor.translateAlternateColorCodes('&', message));
    }
    
    public void giveKillReward(Player killer) {
       org.bukkit.configuration.file.FileConfiguration config = Main.getPlugin().getConfig();
       int coins = config.getInt("ranks.rewards.kill.coins", 5);
+      int exp = config.getInt("ranks.rewards.kill.exp", 0);
+      
       StatsAPI.getInstance().addCoins(killer, coins);
+      if (exp > 0) {
+         killer.giveExp(exp);
+      }
       
       String message = config.getString("ranks.rewards.kill.message", "&aKill! &e+{coins} coins");
       message = message.replace("{coins}", String.valueOf(coins));
+      if (exp > 0) {
+         message += " &e+{exp} XP";
+         message = message.replace("{exp}", String.valueOf(exp));
+      }
       killer.sendMessage(org.bukkit.ChatColor.translateAlternateColorCodes('&', message));
+   }
+   
+   private void giveParticipationRewards(java.util.List<Player> players, Player winner) {
+      org.bukkit.configuration.file.FileConfiguration config = Main.getPlugin().getConfig();
+      int coins = config.getInt("ranks.rewards.participation.coins", 10);
+      int exp = config.getInt("ranks.rewards.participation.exp", 0);
+      
+      for (Player player : players) {
+         if (player == null || !player.isOnline()) continue;
+         if (player.equals(winner)) continue;
+         
+         StatsAPI.getInstance().addCoins(player, coins);
+         if (exp > 0) {
+            player.giveExp(exp);
+         }
+         
+         String message = config.getString("ranks.rewards.participation.message", "&aVocê participou da partida! &e+{coins} coins");
+         message = message.replace("{coins}", String.valueOf(coins));
+         if (exp > 0) {
+            message += " &e+{exp} XP";
+            message = message.replace("{exp}", String.valueOf(exp));
+         }
+         player.sendMessage(org.bukkit.ChatColor.translateAlternateColorCodes('&', message));
+      }
    }
 
    public void setupConfigs() {
@@ -271,7 +373,11 @@ public class Manager {
       if (!p.getInventory().contains(Material.COMPASS)) {
          p.getInventory().clear();
          p.getInventory().setArmorContents(null);
-         p.getInventory().addItem(new ItemStack(Material.COMPASS));
+         ItemStack compass = new ItemStack(Material.COMPASS);
+         ItemMeta compassMeta = compass.getItemMeta();
+         compassMeta.setDisplayName("§aBússola");
+         compass.setItemMeta(compassMeta);
+         p.getInventory().addItem(compass);
       }
 
       giveKitItems(p, false);

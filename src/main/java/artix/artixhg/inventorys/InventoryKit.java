@@ -254,7 +254,8 @@ public class InventoryKit implements Listener {
             return;
          }
 
-         if (item.getItemMeta().getDisplayName().equalsIgnoreCase("§aSelecionar kit 1")) {
+         String displayName = item.getItemMeta().getDisplayName();
+         if (displayName.equalsIgnoreCase("§aSelecionar kit 1") || displayName.equalsIgnoreCase("§aSelecionar kit")) {
             this.kitSelector1(p);
             return;
          }
