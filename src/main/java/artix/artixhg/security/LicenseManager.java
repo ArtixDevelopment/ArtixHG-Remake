@@ -1,7 +1,5 @@
 package artix.artixhg.security;
 
-import java.security.MessageDigest;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -86,14 +84,21 @@ public class LicenseManager {
         
         if (key.equals(MASTER_KEY)) {
             licenseValid = true;
+            Main.getPlugin().getLogger().info(" [DEBUG] Master key validada!");
             return true;
         }
         
         if (validKeys.contains(key)) {
-            if (validateKeyFormat(key) && validateKeyChecksum(key)) {
+            Main.getPlugin().getLogger().info(" [DEBUG] Key encontrada na lista de keys validas!");
+            if (validateKeyFormat(key)) {
+                Main.getPlugin().getLogger().info(" [DEBUG] Formato da key valido!");
                 licenseValid = true;
                 return true;
+            } else {
+                Main.getPlugin().getLogger().warning(" [DEBUG] Formato da key invalido!");
             }
+        } else {
+            Main.getPlugin().getLogger().warning(" [DEBUG] Key nao encontrada na lista! Total de keys: " + validKeys.size());
         }
         
         return false;
@@ -101,19 +106,28 @@ public class LicenseManager {
     
     public boolean checkLicense() {
         try {
+            Main.getPlugin().reloadConfig();
             FileConfiguration config = Main.getPlugin().getConfig();
-            String key = config.getString("license.key", "");
             
-            if (key == null || key.isEmpty()) {
+            String key = null;
+            if (config.contains("license") && config.isString("license")) {
+                key = config.getString("license", "");
+            } else if (config.contains("license.key")) {
+                key = config.getString("license.key", "");
+            }
+            
+            if (key == null || key.isEmpty() || key.trim().equalsIgnoreCase("SUA-KEY-AQUI")) {
                 Main.getPlugin().getLogger().severe("================================================================");
                 Main.getPlugin().getLogger().severe(" ERRO DE LICENCA: Nenhuma key configurada!");
                 Main.getPlugin().getLogger().severe(" Por favor, configure sua key de licenca no config.yml:");
-                Main.getPlugin().getLogger().severe(" license.key: 'SUA-KEY-AQUI'");
+                Main.getPlugin().getLogger().severe(" license: 'SUA-KEY-AQUI'");
                 Main.getPlugin().getLogger().severe("================================================================");
                 return false;
             }
             
             key = key.trim().toUpperCase();
+            
+            Main.getPlugin().getLogger().info(" [DEBUG] Verificando key: " + key.substring(0, Math.min(10, key.length())) + "...");
             
             if (validateLicense(key)) {
                 licenseValid = true;
@@ -122,12 +136,14 @@ public class LicenseManager {
             } else {
                 Main.getPlugin().getLogger().severe("================================================================");
                 Main.getPlugin().getLogger().severe(" ERRO DE LICENCA: Key invalida!");
+                Main.getPlugin().getLogger().severe(" Key configurada: " + key);
                 Main.getPlugin().getLogger().severe(" Por favor, verifique sua key no config.yml");
                 Main.getPlugin().getLogger().severe("================================================================");
                 return false;
             }
         } catch (Exception e) {
             Main.getPlugin().getLogger().severe("Erro ao verificar licenca: " + e.getMessage());
+            e.printStackTrace();
             return false;
         }
     }
@@ -147,24 +163,6 @@ public class LicenseManager {
         }
         
         return true;
-    }
-    
-    private boolean validateKeyChecksum(String key) {
-        try {
-            String cleanKey = key.replace("-", "");
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            md.update(cleanKey.getBytes(StandardCharsets.UTF_8));
-            byte[] hash = md.digest();
-            
-            int checksum = 0;
-            for (byte b : hash) {
-                checksum += b & 0xFF;
-            }
-            
-            return (checksum % 7) == 0;
-        } catch (Exception e) {
-            return false;
-        }
     }
     
     public boolean isLicenseValid() {

@@ -113,25 +113,6 @@ public class Main extends JavaPlugin {
     public static ArrayList<Player> hasScore = new ArrayList<>();
 
     public void onLoad() {
-        artix.artixhg.security.AntiDecompiler antiDecompiler = artix.artixhg.security.AntiDecompiler.getInstance();
-        artix.artixhg.security.AntiCracker antiCracker = artix.artixhg.security.AntiCracker.getInstance();
-        artix.artixhg.security.AntiForceSource antiForceSource = artix.artixhg.security.AntiForceSource.getInstance();
-        
-        if (!antiDecompiler.checkDecompiler()) {
-            getLogger().severe("Security violation: Decompiler detected");
-            return;
-        }
-        
-        if (!antiCracker.performCrackerChecks()) {
-            getLogger().severe("Security violation: Cracker tools detected");
-            return;
-        }
-        
-        if (!antiForceSource.performSourceProtectionChecks()) {
-            getLogger().severe("Security violation: Source extraction attempt detected");
-            return;
-        }
-        
         File worldDir = new File("world");
         if (worldDir.exists() && worldDir.isDirectory()) {
             try {
@@ -149,8 +130,14 @@ public class Main extends JavaPlugin {
         printStartupMessage();
         
         try {
-            this.saveDefaultConfig();
+            File configFile = new File(getDataFolder(), "config.yml");
+            if (!configFile.exists()) {
+                this.saveDefaultConfig();
+            } else {
+                this.reloadConfig();
+            }
             this.config = this.getConfig();
+            getLogger().info(" [DEBUG] Config carregado. License key presente: " + (this.config.contains("license") && !this.config.getString("license", "").isEmpty()));
         } catch (Exception e) {
             getLogger().warning("Failed to save default config: " + e.getMessage());
         }
@@ -180,40 +167,10 @@ public class Main extends JavaPlugin {
         
         getLogger().info(" [INFO] Executando verificacoes de seguranca...");
         artix.artixhg.security.SecurityManager security = artix.artixhg.security.SecurityManager.getInstance();
-        artix.artixhg.security.AntiDecompiler antiDecompiler = artix.artixhg.security.AntiDecompiler.getInstance();
-        artix.artixhg.security.AntiCracker antiCracker = artix.artixhg.security.AntiCracker.getInstance();
-        artix.artixhg.security.AntiForceSource antiForceSource = artix.artixhg.security.AntiForceSource.getInstance();
         
         if (!security.performSecurityChecks()) {
             getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
             getLogger().severe(ChatColor.RED + " ERRO DE SEGURANCA: Violacao de integridade detectada!" + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + " O plugin sera desabilitado por motivos de seguranca." + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
-            Bukkit.getPluginManager().disablePlugin(this);
-            return;
-        }
-        
-        if (!antiDecompiler.checkDecompiler()) {
-            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + " ERRO DE SEGURANCA: Decompilador detectado!" + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + " O plugin sera desabilitado por motivos de seguranca." + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
-            Bukkit.getPluginManager().disablePlugin(this);
-            return;
-        }
-        
-        if (!antiCracker.performCrackerChecks()) {
-            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + " ERRO DE SEGURANCA: Ferramentas de crack detectadas!" + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + " O plugin sera desabilitado por motivos de seguranca." + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
-            Bukkit.getPluginManager().disablePlugin(this);
-            return;
-        }
-        
-        if (!antiForceSource.performSourceProtectionChecks()) {
-            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + " ERRO DE SEGURANCA: Tentativa de extracao de codigo detectada!" + ChatColor.RESET);
             getLogger().severe(ChatColor.RED + " O plugin sera desabilitado por motivos de seguranca." + ChatColor.RESET);
             getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
             Bukkit.getPluginManager().disablePlugin(this);
@@ -253,9 +210,23 @@ public class Main extends JavaPlugin {
             Manager.getInstance().initialiseRecipes();
             Manager.getInstance().initialiseAutobroadcast();
             artix.artixhg.listeners.WorldListener.startWorldTimeTask();
-            checkBuycraftIntegration();
             if (buycraft) {
-                artix.artixhg.integration.BuycraftIntegration.getInstance().initialize();
+                try {
+                    Plugin buycraftPlugin = Bukkit.getPluginManager().getPlugin("BuycraftX");
+                    if (buycraftPlugin == null) {
+                        buycraftPlugin = Bukkit.getPluginManager().getPlugin("Buycraft");
+                    }
+                    if (buycraftPlugin != null && buycraftPlugin.isEnabled()) {
+                        getLogger().info(" [OK] Buycraft detectado! Integracao habilitada.");
+                        artix.artixhg.integration.BuycraftIntegration.getInstance().initialize();
+                    } else {
+                        getLogger().warning(" [AVISO] Buycraft habilitado no config mas plugin nao encontrado!");
+                        buycraft = false;
+                    }
+                } catch (Exception e) {
+                    getLogger().warning("Erro ao verificar Buycraft: " + e.getMessage());
+                    buycraft = false;
+                }
             }
             Bukkit.getMessenger().registerOutgoingPluginChannel(this, "BungeeCord");
             
@@ -476,6 +447,10 @@ public class Main extends JavaPlugin {
         CommandArg.registerCommand(this, "arena", new cmdArenaConfig());
         CommandArg.registerCommand(this, "history", new cmdHistory());
         CommandArg.registerCommand(this, "historico", new cmdHistory());
+        CommandArg.registerCommand(this, "astats", new artix.artixhg.cmds.allatorycmds.cmdAdvancedStats());
+        CommandArg.registerCommand(this, "top", new artix.artixhg.cmds.allatorycmds.cmdTop());
+        CommandArg.registerCommand(this, "bounty", new artix.artixhg.cmds.allatorycmds.cmdBounty());
+        CommandArg.registerCommand(this, "recompensa", new artix.artixhg.cmds.allatorycmds.cmdBounty());
     }
 
     public void registerHabilitys() {
@@ -529,5 +504,6 @@ public class Main extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.CommandListener(), this);
         Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.WorldListener(), this);
         Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.MobSpawnListener(), this);
+        Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.EventListeners(), this);
     }
 }

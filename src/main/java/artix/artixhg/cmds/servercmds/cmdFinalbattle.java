@@ -37,7 +37,15 @@ public class cmdFinalbattle implements CommandExecutor {
                
                World world = Bukkit.getWorld(worldName);
                if (world == null) {
-                  world = Bukkit.getWorlds().get(0);
+                  java.util.List<World> worlds = Bukkit.getWorlds();
+                  if (worlds != null && !worlds.isEmpty()) {
+                     world = worlds.get(0);
+                  }
+               }
+               
+               if (world == null) {
+                  player.sendMessage("§cNenhum mundo disponivel!");
+                  return true;
                }
                
                Location location = new Location(world, x, y, z);

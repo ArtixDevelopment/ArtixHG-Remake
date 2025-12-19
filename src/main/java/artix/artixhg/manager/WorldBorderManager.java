@@ -31,9 +31,17 @@ public class WorldBorderManager {
             return;
         }
         
-        final World world = Bukkit.getWorld(arena.getWorld()) != null ? Bukkit.getWorld(arena.getWorld()) : Bukkit.getWorlds().get(0);
+        World world = Bukkit.getWorld(arena.getWorld());
+        if (world == null) {
+           java.util.List<World> worlds = Bukkit.getWorlds();
+           if (worlds != null && !worlds.isEmpty()) {
+              world = worlds.get(0);
+           }
+        }
+        if (world == null) return;
         
-        WorldBorder border = world.getWorldBorder();
+        final World finalWorld = world;
+        WorldBorder border = finalWorld.getWorldBorder();
         currentBorderSize = arena.getBorderSize();
         targetBorderSize = arena.getMinBorderSize();
         
@@ -41,7 +49,7 @@ public class WorldBorderManager {
         shrinkSpeed = config.getInt("world.border.shrink-speed", 1);
         int shrinkInterval = config.getInt("world.border.shrink-interval", 60);
         
-        final Location center = arena.getLobby() != null ? arena.getLobby() : world.getSpawnLocation();
+        final Location center = arena.getLobby() != null ? arena.getLobby() : finalWorld.getSpawnLocation();
         
         border.setCenter(center);
         border.setSize(currentBorderSize * 2);
@@ -67,7 +75,7 @@ public class WorldBorderManager {
                     }
                     
                     for (Player player : Bukkit.getOnlinePlayers()) {
-                        if (player.getWorld().equals(world)) {
+                        if (player.getWorld().equals(finalWorld)) {
                             Location loc = player.getLocation();
                             double distance = Math.max(Math.abs(loc.getX() - center.getX()), Math.abs(loc.getZ() - center.getZ()));
                             if (distance > currentBorderSize) {
@@ -99,11 +107,16 @@ public class WorldBorderManager {
         if (arena != null) {
             World world = Bukkit.getWorld(arena.getWorld());
             if (world == null) {
-                world = Bukkit.getWorlds().get(0);
+               java.util.List<World> worlds = Bukkit.getWorlds();
+               if (worlds != null && !worlds.isEmpty()) {
+                  world = worlds.get(0);
+               }
             }
             
-            WorldBorder border = world.getWorldBorder();
-            border.setSize(arena.getBorderSize() * 2);
+            if (world != null) {
+               WorldBorder border = world.getWorldBorder();
+               border.setSize(arena.getBorderSize() * 2);
+            }
         }
     }
 }

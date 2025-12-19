@@ -36,7 +36,13 @@ public class cmdArena implements CommandExecutor {
                if (args[0].equalsIgnoreCase("pequena")) {
                   try {
                      schematic = Schematic.getInstance().carregarSchematics(new File(Main.getPlugin().getDataFolder(), "schematics/arenapequena.schematic"));
-                     Schematic.getInstance().generateSchematic((World)Bukkit.getWorlds().get(0), player.getLocation(), schematic, this.arenapequena);
+                     java.util.List<World> worlds = Bukkit.getWorlds();
+                     if (worlds != null && !worlds.isEmpty()) {
+                        World world = worlds.get(0);
+                        if (world != null) {
+                           Schematic.getInstance().generateSchematic(world, player.getLocation(), schematic, this.arenapequena);
+                        }
+                     }
                      player.sendMessage("§aVocê spawnou a arena pequena!");
                      Manager.getInstance().sendWarn(player, "O " + player.getName() + " criou a arena pequena!");
                   } catch (Exception var10) {
@@ -47,7 +53,13 @@ public class cmdArena implements CommandExecutor {
                if (args[0].equalsIgnoreCase("media")) {
                   try {
                      schematic = Schematic.getInstance().carregarSchematics(new File(Main.getPlugin().getDataFolder(), "schematics/arenamedia.schematic"));
-                     Schematic.getInstance().generateSchematic((World)Bukkit.getWorlds().get(0), player.getLocation(), schematic, this.arenamedia);
+                     java.util.List<World> worlds = Bukkit.getWorlds();
+                     if (worlds != null && !worlds.isEmpty()) {
+                        World world = worlds.get(0);
+                        if (world != null) {
+                           Schematic.getInstance().generateSchematic(world, player.getLocation(), schematic, this.arenamedia);
+                        }
+                     }
                      player.sendMessage("§aVocê spawnou a arena média!");
                      Manager.getInstance().sendWarn(player, "O " + player.getName() + " criou a arena média!");
                   } catch (Exception var9) {
@@ -58,7 +70,13 @@ public class cmdArena implements CommandExecutor {
                if (args[0].equalsIgnoreCase("grande")) {
                   try {
                      schematic = Schematic.getInstance().carregarSchematics(new File(Main.getPlugin().getDataFolder(), "schematics/arenagrande.schematic"));
-                     Schematic.getInstance().generateSchematic((World)Bukkit.getWorlds().get(0), player.getLocation(), schematic, this.arenagrande);
+                     java.util.List<World> worlds = Bukkit.getWorlds();
+                     if (worlds != null && !worlds.isEmpty()) {
+                        World world = worlds.get(0);
+                        if (world != null) {
+                           Schematic.getInstance().generateSchematic(world, player.getLocation(), schematic, this.arenagrande);
+                        }
+                     }
                      player.sendMessage("§aVocê spawnou a arena grande!");
                      Manager.getInstance().sendWarn(player, "O " + player.getName() + " criou a arena grande!");
                   } catch (Exception var8) {
@@ -69,7 +87,13 @@ public class cmdArena implements CommandExecutor {
                if (args[0].equalsIgnoreCase("extrema")) {
                   try {
                      schematic = Schematic.getInstance().carregarSchematics(new File(Main.getPlugin().getDataFolder(), "schematics/arenaextrema.schematic"));
-                     Schematic.getInstance().generateSchematic((World)Bukkit.getWorlds().get(0), player.getLocation(), schematic, this.arenaextrema);
+                     java.util.List<World> worlds = Bukkit.getWorlds();
+                     if (worlds != null && !worlds.isEmpty()) {
+                        World world = worlds.get(0);
+                        if (world != null) {
+                           Schematic.getInstance().generateSchematic(world, player.getLocation(), schematic, this.arenaextrema);
+                        }
+                     }
                      player.sendMessage("§aVocê spawnou a arena extrema!");
                      Manager.getInstance().sendWarn(player, "O " + player.getName() + " criou a arena extrema!");
                   } catch (Exception var7) {

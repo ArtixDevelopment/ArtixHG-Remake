@@ -27,8 +27,7 @@ settings:
   buycraft-enabled: false # true = Buycraft habilitado, false = Buycraft desabilitado
   maintenance: false # true = Manutenção habilitada, false = Manutenção desabilitada
 
-license:
-  key: 'GF170-PMLFEZJPQ-04369ZJP' # Key de licença do plugin
+license: 'GF170-PMLFEZJPQ-04369ZJP' # Key de licença do plugin
 
 database:
   type: 'flatfile' # Opções: flatfile, mysql, mongodb
@@ -241,6 +240,68 @@ autobroadcast:
     - '&b&lARTIXHG &7» &aVisite nossa loja: {site}'
     - '&b&lARTIXHG &7» &aUse /kit para selecionar seu kit!'
 
+events:
+  # Sistema de Eventos Especiais durante o jogo
+  # Duração padrão: 60 segundos (pode ser alterada no comando)
+  # Duração mínima: 10 segundos
+  # Duração máxima: 300 segundos (5 minutos)
+  
+  item_rain:
+    enabled: true
+    start-message: '&a&lEVENTO ESPECIAL: &eChuva de Itens &aativado!'
+    end-message: '&c&lEVENTO ESPECIAL: &eChuva de Itens &cfoi finalizado!'
+    items:
+      - '261,1' # Bow
+      - '262,16' # Arrows
+      - '276,1' # Diamond Sword
+      - '310,1' # Diamond Helmet
+      - '311,1' # Diamond Chestplate
+      - '312,1' # Diamond Leggings
+      - '313,1' # Diamond Boots
+      - '322,3' # Golden Apple
+      - '373;16426,1' # Health Potion
+      - '373;16388,1' # Speed Potion
+  
+  speed:
+    enabled: true
+    level: 2 # Nível do efeito de velocidade (1-5)
+    start-message: '&a&lEVENTO ESPECIAL: &eVelocidade &aativado para todos!'
+    end-message: '&c&lEVENTO ESPECIAL: &eVelocidade &cfoi finalizado!'
+  
+  invisibility:
+    enabled: true
+    start-message: '&a&lEVENTO ESPECIAL: &eInvisibilidade &aativado para todos!'
+    end-message: '&c&lEVENTO ESPECIAL: &eInvisibilidade &cfoi finalizado!'
+  
+  regeneration:
+    enabled: true
+    level: 1 # Nível do efeito de regeneração (1-5)
+    start-message: '&a&lEVENTO ESPECIAL: &eRegeneração &aativado para todos!'
+    end-message: '&c&lEVENTO ESPECIAL: &eRegeneração &cfoi finalizado!'
+  
+  strength:
+    enabled: true
+    level: 1 # Nível do efeito de força (1-5)
+    start-message: '&a&lEVENTO ESPECIAL: &eForça &aativado para todos!'
+    end-message: '&c&lEVENTO ESPECIAL: &eForça &cfoi finalizado!'
+  
+  sudden_death:
+    enabled: true
+    shrink-speed: 5 # Velocidade de encolhimento da borda (blocos por segundo)
+    start-message: '&c&lEVENTO ESPECIAL: &eMorte Súbita &cativado! A borda está encolhendo rapidamente!'
+    end-message: '&a&lEVENTO ESPECIAL: &eMorte Súbita &afoi finalizado!'
+  
+  duplication:
+    enabled: true
+    start-message: '&a&lEVENTO ESPECIAL: &eDuplicação &aativado! Todos os itens serão duplicados!'
+    end-message: '&c&lEVENTO ESPECIAL: &eDuplicação &cfoi finalizado!'
+    pickup-message: '&a&lDUPLICAÇÃO! &eItem duplicado!'
+  
+  forced_pvp:
+    enabled: true
+    start-message: '&c&lEVENTO ESPECIAL: &ePvP Forçado &cativado! Todos podem atacar todos!'
+    end-message: '&a&lEVENTO ESPECIAL: &ePvP Forçado &afoi finalizado!'
+
 kits:
   prices:
     achilles: 1000
@@ -286,7 +347,7 @@ kits:
     weakhand: 2000
     ajnin: 2000
 
-world:
+world2:
   time: 0
   weather-locked: true
   mob-spawning:
@@ -296,6 +357,39 @@ world:
 performance:
   seconds-event-interval: 200
   scoreboard-update-interval: 20
+
+# Sistema de Estatísticas Avançadas
+advanced-stats:
+  enabled: true
+  track-kit-stats: true
+  track-arena-stats: true
+  track-survival-time: true
+  track-streaks: true
+
+# Sistema de Leaderboards
+leaderboards:
+  enabled: true
+  update-interval: 300 # Atualizar a cada 5 minutos
+  default-limit: 10
+  max-limit: 100
+
+# Sistema de Bounties (Recompensas)
+bounties:
+  enabled: true
+  min-amount: 10 # Quantia mínima para colocar recompensa
+  max-amount: 10000 # Quantia máxima para colocar recompensa
+  place-message: '&c&lRECOMPENSA! &e{placer} &7colocou &a{amount} coins &7na cabeça de &c{target}!'
+  claim-message: '&a&lRECOMPENSA COLETADA! &e{killer} &7matou &c{victim} &7e coletou &a{amount} coins!'
+  auto:
+    leader:
+      enabled: true
+      amount: 500
+      message: '&c&lRECOMPENSA AUTOMÁTICA! &eO líder do ranking &c{player} &etem &a{amount} coins &ena cabeça!'
+    streak:
+      enabled: true
+      required: 5 # Sequência mínima de kills para recompensa automática
+      amount: 300
+      message: '&c&lRECOMPENSA AUTOMÁTICA! &e{player} &etem uma sequência de &c{streak} kills &ee ganhou &a{amount} coins &ena cabeça!'
 
 scoreboard:
   title: '&b&lHG A1'

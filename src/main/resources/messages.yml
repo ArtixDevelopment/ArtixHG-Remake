@@ -94,3 +94,56 @@ autobroadcast:
   - "&b&lARTIXHG &7» &aVisite nossa loja: {site}"
   - "&b&lARTIXHG &7» &aUse /kit para selecionar seu kit!"
 
+events:
+  item-rain:
+    start: "&a&lEVENTO ESPECIAL: &eChuva de Itens &aativado!"
+    end: "&c&lEVENTO ESPECIAL: &eChuva de Itens &cfoi finalizado!"
+  speed:
+    start: "&a&lEVENTO ESPECIAL: &eVelocidade &aativado para todos!"
+    end: "&c&lEVENTO ESPECIAL: &eVelocidade &cfoi finalizado!"
+  invisibility:
+    start: "&a&lEVENTO ESPECIAL: &eInvisibilidade &aativado para todos!"
+    end: "&c&lEVENTO ESPECIAL: &eInvisibilidade &cfoi finalizado!"
+  regeneration:
+    start: "&a&lEVENTO ESPECIAL: &eRegeneração &aativado para todos!"
+    end: "&c&lEVENTO ESPECIAL: &eRegeneração &cfoi finalizado!"
+  strength:
+    start: "&a&lEVENTO ESPECIAL: &eForça &aativado para todos!"
+    end: "&c&lEVENTO ESPECIAL: &eForça &cfoi finalizado!"
+  sudden-death:
+    start: "&c&lEVENTO ESPECIAL: &eMorte Súbita &cativado! A borda está encolhendo rapidamente!"
+    end: "&a&lEVENTO ESPECIAL: &eMorte Súbita &afoi finalizado!"
+  duplication:
+    start: "&a&lEVENTO ESPECIAL: &eDuplicação &aativado! Todos os itens serão duplicados!"
+    end: "&c&lEVENTO ESPECIAL: &eDuplicação &cfoi finalizado!"
+    pickup: "&a&lDUPLICAÇÃO! &eItem duplicado!"
+  forced-pvp:
+    start: "&c&lEVENTO ESPECIAL: &ePvP Forçado &cativado! Todos podem atacar todos!"
+    end: "&a&lEVENTO ESPECIAL: &ePvP Forçado &afoi finalizado!"
+
+stats:
+  advanced:
+    title: "&6=== Estatísticas Avançadas ==="
+    kd-ratio: "&eK/D Ratio: &f{value}"
+    win-rate: "&eWin Rate: &f{value}%"
+    survival-time: "&eTempo Médio de Sobrevivência: &f{value}"
+    kill-streak: "&eKill Streak: &f{value}"
+    win-streak: "&eWin Streak: &f{value}"
+
+leaderboard:
+  title: "&6=== Top {limit} - {type} ==="
+  empty: "&eNenhum jogador encontrado no ranking."
+  position: "&7#{position} &f{player} &7- &e{value}"
+
+bounty:
+  place-success: "&aRecompensa de {amount} coins colocada em {target}!"
+  place-insufficient: "&cVocê não tem coins suficientes!"
+  place-invalid-amount: "&cA quantia deve ser maior que 0!"
+  place-self: "&cVocê não pode colocar recompensa em si mesmo!"
+  list-empty: "&eNão há recompensas ativas no momento."
+  list-title: "&6=== Recompensas Ativas ==="
+  check-has: "&6{target} tem &a{amount} coins &6na cabeça!"
+  check-none: "&e{target} não tem recompensa."
+  remove-success: "&aRecompensa removida de {target}!"
+  no-permission: "&cVocê não tem permissão para usar este comando!"
+

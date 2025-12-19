@@ -81,11 +81,20 @@ public class Countdown {
                      Player players = var4[var2];
                      if (players.getInventory().contains(Material.COMPASS)) {
                         players.getInventory().clear();
-                        ItemStack chest = new ItemStack(Material.CHEST);
-                        org.bukkit.inventory.meta.ItemMeta chestMeta = chest.getItemMeta();
-                        chestMeta.setDisplayName("§aSelecionar kit");
-                        chest.setItemMeta(chestMeta);
-                        players.getInventory().setItem(0, chest);
+                        ItemStack kit1Chest = new ItemStack(Material.CHEST);
+                        org.bukkit.inventory.meta.ItemMeta kit1Meta = kit1Chest.getItemMeta();
+                        kit1Meta.setDisplayName("§aSelecionar kit");
+                        kit1Chest.setItemMeta(kit1Meta);
+                        players.getInventory().setItem(0, kit1Chest);
+                        
+                        if (Main.getPlugin().duoKit() && Main.getPlugin().kit2) {
+                           ItemStack kit2EnderChest = new ItemStack(Material.ENDER_CHEST);
+                           org.bukkit.inventory.meta.ItemMeta kit2Meta = kit2EnderChest.getItemMeta();
+                           kit2Meta.setDisplayName("§aSelecionar Kit 2");
+                           kit2EnderChest.setItemMeta(kit2Meta);
+                           players.getInventory().setItem(1, kit2EnderChest);
+                        }
+                        
                         players.updateInventory();
                         Countdown.this.sound(players, Sound.BURP);
                      }
@@ -177,9 +186,17 @@ public class Countdown {
    public void gameTimer() {
       gameStartTime = System.currentTimeMillis();
       Main.state = StateEnum.GAME;
+      // Garantir que o dano está habilitado quando o jogo começa
+      Main.getPlugin().dano = true;
       this.cancel();
       tempo = 0;
       Manager.getInstance().checkWin();
+      
+      for (Player player : org.bukkit.Bukkit.getOnlinePlayers()) {
+         if (player != null && player.isOnline() && artix.artixhg.api.PlayerAPI.getInstance().hasPlayer(player)) {
+            Manager.getInstance().checkKit(player);
+         }
+      }
       task = (new BukkitRunnable() {
          public void run() {
             Player[] var4 = Bukkit.getOnlinePlayers().toArray(new Player[0]);
@@ -234,7 +251,10 @@ public class Countdown {
                   
                   World world = Bukkit.getWorld(worldName);
                   if (world == null) {
-                     world = Bukkit.getWorlds().get(0);
+                     java.util.List<World> worlds = Bukkit.getWorlds();
+                     if (worlds != null && !worlds.isEmpty()) {
+                        world = worlds.get(0);
+                     }
                   }
                   
                   Location locationx = new Location(world, xx, yx, zx);

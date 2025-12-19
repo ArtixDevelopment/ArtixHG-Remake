@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Random;
 import artix.artixhg.api.KitAPI;
 import artix.artixhg.api.PlayerAPI;
@@ -109,7 +110,13 @@ public class Manager {
             double z = plugin.getConfig().getDouble("coliseu.location.z", -27.5);
             World world = Bukkit.getWorld(worldName);
             if (world == null) {
-               world = plugin.getServer().getWorlds().get(0);
+               java.util.List<World> worlds = plugin.getServer().getWorlds();
+               if (worlds != null && !worlds.isEmpty()) {
+                  world = worlds.get(0);
+               } else {
+                  plugin.getLogger().warning("Nenhum mundo disponivel para gerar coliseu!");
+                  return;
+               }
             }
             Schematic s = Schematic.getInstance().carregarSchematics(new File(plugin.getDataFolder(), "schematics/coliseu.schematic"));
             Schematic.getInstance().generateSchematic(world, new Location(world, x, y, z), s, this.coliseu);
@@ -117,7 +124,13 @@ public class Manager {
          }
       }
 
-      ((World)Bukkit.getWorlds().get(0)).setTime(0L);
+      java.util.List<World> worlds = Bukkit.getWorlds();
+      if (worlds != null && !worlds.isEmpty()) {
+         World world = worlds.get(0);
+         if (world != null) {
+            world.setTime(0L);
+         }
+      }
    }
 
    public void invincibilityTime() {
@@ -147,7 +160,13 @@ public class Manager {
          this.checkKit(p);
       }
 
-      ((World)Bukkit.getWorlds().get(0)).setTime(0L);
+      java.util.List<World> worlds = Bukkit.getWorlds();
+      if (worlds != null && !worlds.isEmpty()) {
+         World world = worlds.get(0);
+         if (world != null) {
+            world.setTime(0L);
+         }
+      }
    }
 
    public void gameTime() {
@@ -155,6 +174,15 @@ public class Manager {
       Countdown.getCountDown().cancel();
       Countdown.getCountDown().gameTimer();
       artix.artixhg.manager.WorldBorderManager.getInstance().startBorderShrink();
+      
+      // Iniciar rastreamento de jogo para todos os jogadores
+      for (Player player : Bukkit.getOnlinePlayers()) {
+         if (player != null && player.isOnline() && 
+             artix.artixhg.api.PlayerAPI.getInstance().hasPlayer(player) &&
+             !player.hasPermission(artix.artixhg.utils.Permission.getInstance().SPECT)) {
+            artix.artixhg.api.AdvancedStatsAPI.getInstance().startGameTracking(player);
+         }
+      }
    }
 
    public void endTimer() {
@@ -162,10 +190,22 @@ public class Manager {
       Countdown.getCountDown().endTimer();
       artix.artixhg.manager.WorldBorderManager.getInstance().stopBorderShrink();
       artix.artixhg.manager.WorldBorderManager.getInstance().resetBorder();
+      artix.artixhg.manager.EventManager.getInstance().stopAllEvents();
+      
+      // Finalizar rastreamento de jogo e limpar dados temporários
+      for (Player player : Bukkit.getOnlinePlayers()) {
+         if (player != null && player.isOnline()) {
+            artix.artixhg.api.AdvancedStatsAPI.getInstance().clearTemporaryData(player);
+         }
+      }
+      
+      // Limpar bounties
+      artix.artixhg.manager.BountyManager.getInstance().clearAllBounties();
+      
       Main.state = StateEnum.END;
    }
 
-   public void checkWin() {
+   public synchronized void checkWin() {
       if (Main.state != StateEnum.GAME) {
          return;
       }
@@ -183,8 +223,24 @@ public class Manager {
       
       if (alivePlayers.size() == 1) {
          Player winner = alivePlayers.get(0);
+         if (winner == null || !winner.isOnline()) {
+            return;
+         }
          giveWinRewards(winner);
          StatsAPI.getInstance().addWins(winner, 1);
+         
+         // Estatísticas avançadas
+         artix.artixhg.api.AdvancedStatsAPI.getInstance().endGameTracking(winner, true);
+         String kitWinner = artix.artixhg.api.KitAPI.getInstance().getKit(winner);
+         if (kitWinner != null && !kitWinner.equals("Nenhum")) {
+            artix.artixhg.api.AdvancedStatsAPI.getInstance().addWinWithKit(winner, kitWinner);
+         }
+         String arenaName = artix.artixhg.manager.ArenaManager.getInstance().getCurrentArena();
+         if (arenaName == null) arenaName = "default";
+         if (arenaName != null && !arenaName.equals("default")) {
+            artix.artixhg.api.AdvancedStatsAPI.getInstance().addWinInArena(winner, arenaName);
+         }
+         
          updateRank(winner);
          
          java.util.List<String> playerNames = new java.util.ArrayList<>();
@@ -197,9 +253,6 @@ public class Manager {
          for (Player p : allPlayers) {
             totalKills += StatsAPI.getInstance().getKills(p);
          }
-         
-         String arenaName = artix.artixhg.manager.ArenaManager.getInstance().getCurrentArena();
-         if (arenaName == null) arenaName = "default";
          
          artix.artixhg.manager.GameHistoryManager.getInstance().saveGame(
             arenaName, winner.getName(), playerNames, gameDuration, totalKills
@@ -386,14 +439,32 @@ public class Manager {
       
       p.closeInventory();
       p.setAllowFlight(false);
-      if (!p.getInventory().contains(Material.COMPASS)) {
-         p.getInventory().clear();
-         p.getInventory().setArmorContents(null);
+      
+      if (Main.state == StateEnum.STARTING) {
+         ItemStack kit1Chest = new ItemStack(Material.CHEST);
+         ItemMeta kit1Meta = kit1Chest.getItemMeta();
+         kit1Meta.setDisplayName("§aSelecionar kit");
+         kit1Chest.setItemMeta(kit1Meta);
+         p.getInventory().setItem(0, kit1Chest);
+         
+         if (Main.getPlugin().duoKit() && Main.getPlugin().kit2) {
+            ItemStack kit2EnderChest = new ItemStack(Material.ENDER_CHEST);
+            ItemMeta kit2Meta = kit2EnderChest.getItemMeta();
+            kit2Meta.setDisplayName("§aSelecionar Kit 2");
+            kit2EnderChest.setItemMeta(kit2Meta);
+            p.getInventory().setItem(1, kit2EnderChest);
+         }
+      } else if (Main.state == StateEnum.GAME || Main.state == StateEnum.INVINCIBILITY) {
+         if (!p.getInventory().contains(Material.COMPASS)) {
+            p.getInventory().clear();
+            p.getInventory().setArmorContents(null);
+         }
+         
          ItemStack compass = new ItemStack(Material.COMPASS);
          ItemMeta compassMeta = compass.getItemMeta();
          compassMeta.setDisplayName("§aBússola");
          compass.setItemMeta(compassMeta);
-         p.getInventory().addItem(compass);
+         p.getInventory().setItem(0, compass);
       }
 
       giveKitItems(p, false);

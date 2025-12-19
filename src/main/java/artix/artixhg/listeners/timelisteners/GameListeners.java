@@ -48,7 +48,7 @@ public class GameListeners implements Listener {
    @EventHandler
    public void onLogin(PlayerLoginEvent e) {
       Player player = e.getPlayer();
-      if (Main.state == StateEnum.GAME && !player.hasPermission(Permission.getInstance().SPECT)) {
+      if (Main.state == StateEnum.GAME && !player.hasPermission(Permission.getInstance().SPECT) && !player.hasPermission(Permission.getInstance().ADMIN) && !player.isOp()) {
          e.disallow(Result.KICK_FULL, "§cO torneio já iniciou!\n\n§cAguarde para entrar quando estiver aberto!");
       }
 
@@ -71,7 +71,7 @@ public class GameListeners implements Listener {
 
          KitAPI.getInstance().removeKit(player);
          KitAPI.getInstance().removeKit2(player);
-         if (player.hasPermission(Permission.getInstance().ADMIN)) {
+         if (player.hasPermission(Permission.getInstance().ADMIN) || player.isOp()) {
             player.performCommand("admin");
          } else if (player.hasPermission(Permission.getInstance().SPECT)) {
             Manager.getInstance().setSpectador(player);
@@ -134,10 +134,32 @@ public class GameListeners implements Listener {
 
          String name = p.getName();
          StatsAPI.getInstance().addDeaths(p, 1);
+         
+         // Estatísticas avançadas - resetar kill streak ao morrer
+         artix.artixhg.api.AdvancedStatsAPI.getInstance().resetKillStreak(p);
+         
+         // Finalizar rastreamento de jogo
+         artix.artixhg.api.AdvancedStatsAPI.getInstance().endGameTracking(p, false);
          if (p.getKiller() instanceof Player) {
             Player k = p.getKiller();
             PlayerAPI.getInstance().addKills(k, 1);
             StatsAPI.getInstance().addKills(k, 1);
+            
+            // Estatísticas avançadas
+            artix.artixhg.api.AdvancedStatsAPI.getInstance().incrementKillStreak(k);
+            String kitKiller = KitAPI.getInstance().getKit(k);
+            if (kitKiller != null && !kitKiller.equals("Nenhum")) {
+               artix.artixhg.api.AdvancedStatsAPI.getInstance().addKillWithKit(k, kitKiller);
+            }
+            String arenaName = artix.artixhg.manager.ArenaManager.getInstance().getCurrentArena();
+            if (arenaName != null) {
+               artix.artixhg.api.AdvancedStatsAPI.getInstance().addKillInArena(k, arenaName);
+            }
+            
+            // Sistema de bounties
+            artix.artixhg.manager.BountyManager.getInstance().claimBounty(k, p);
+            artix.artixhg.manager.BountyManager.getInstance().checkAutoBounties(k);
+            
             Manager.getInstance().giveKillReward(k);
             Manager.getInstance().updateRank(k);
             Bukkit.getWorld("world").strikeLightningEffect(k.getLocation());
@@ -251,7 +273,13 @@ public class GameListeners implements Listener {
                int x = (new Random()).nextInt(300);
                int z = (new Random()).nextInt(300);
                int y = Bukkit.getWorld("world").getHighestBlockYAt(x, z);
-               e.setRespawnLocation(new Location((World)Bukkit.getWorlds().get(0), (double)x, (double)y, (double)z));
+               java.util.List<World> worlds = Bukkit.getWorlds();
+               if (worlds != null && !worlds.isEmpty()) {
+                  World world = worlds.get(0);
+                  if (world != null) {
+                     e.setRespawnLocation(new Location(world, (double)x, (double)y, (double)z));
+                  }
+               }
                String kit1 = KitAPI.getInstance().getKit(p);
                String kit2 = KitAPI.getInstance().getKit2(p);
                KitAPI.getInstance().setKit(p, kit1);
@@ -429,6 +457,34 @@ public class GameListeners implements Listener {
             }
          }
 
+      }
+   }
+   
+   @EventHandler
+   protected void onInteractItems(PlayerInteractEvent e) {
+      Player p = e.getPlayer();
+      
+      if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) {
+         return;
+      }
+      
+      ItemStack item = p.getItemInHand();
+      if (item == null || !item.hasItemMeta() || !item.getItemMeta().hasDisplayName()) {
+         return;
+      }
+      
+      String displayName = item.getItemMeta().getDisplayName();
+      
+      if (Main.state == StateEnum.STARTING) {
+         if (item.getType() == Material.CHEST && displayName.equals("§aSelecionar kit")) {
+            e.setCancelled(true);
+            org.bukkit.Bukkit.dispatchCommand(p, "kit");
+         } else if (item.getType() == Material.ENDER_CHEST && displayName.equals("§aSelecionar Kit 2")) {
+            e.setCancelled(true);
+            if (Main.getPlugin().duoKit() && Main.getPlugin().kit2) {
+               org.bukkit.Bukkit.dispatchCommand(p, "kit2");
+            }
+         }
       }
    }
 

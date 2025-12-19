@@ -40,6 +40,10 @@ public class MysqlAPI {
 
    public void connection() {
       if (!this.isConnected()) {
+         if (this.host == null || this.host.isEmpty() || this.name == null || this.name.isEmpty()) {
+            Main.getPlugin().getLogger().severe("Database connection parameters are invalid!");
+            return;
+         }
          try {
             this.connection = DriverManager.getConnection(this.url_base + this.host + "/" + this.name, this.username, this.password);
             Main.getPlugin().getLogger().info("Database connection established successfully");

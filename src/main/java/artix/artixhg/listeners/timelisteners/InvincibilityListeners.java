@@ -26,7 +26,7 @@ public class InvincibilityListeners implements Listener {
    @EventHandler
    public void onLogin(PlayerLoginEvent e) {
       Player player = e.getPlayer();
-      if (Main.state == StateEnum.INVINCIBILITY && !player.hasPermission(Permission.getInstance().SPECT)) {
+      if (Main.state == StateEnum.INVINCIBILITY && !player.hasPermission(Permission.getInstance().SPECT) && !player.hasPermission(Permission.getInstance().ADMIN) && !player.isOp()) {
          e.disallow(Result.KICK_FULL, "§cO torneio já iniciou!\n\n§cAguarde para entrar quando estiver aberto!");
       }
 
@@ -105,6 +105,16 @@ public class InvincibilityListeners implements Listener {
    @EventHandler
    protected void onDamage(EntityDamageEvent e) {
       if (Main.state == StateEnum.INVINCIBILITY) {
+         // Permitir dano se evento de PvP Forçado estiver ativo
+         if (e instanceof org.bukkit.event.entity.EntityDamageByEntityEvent) {
+            org.bukkit.event.entity.EntityDamageByEntityEvent damageEvent = (org.bukkit.event.entity.EntityDamageByEntityEvent) e;
+            if (damageEvent.getDamager() instanceof Player && e.getEntity() instanceof Player) {
+               if (artix.artixhg.manager.EventManager.getInstance().isEventActive(artix.artixhg.manager.EventManager.EventType.FORCED_PVP)) {
+                  // Não cancelar - permitir PvP durante invencibilidade
+                  return;
+               }
+            }
+         }
          e.setCancelled(true);
       }
 

@@ -40,7 +40,7 @@ public class EndListeners implements Listener {
    @EventHandler
    public void onLogin(PlayerLoginEvent e) {
       Player player = e.getPlayer();
-      if (Main.state == StateEnum.END && !player.hasPermission(Permission.getInstance().SPECT)) {
+      if (Main.state == StateEnum.END && !player.hasPermission(Permission.getInstance().SPECT) && !player.hasPermission(Permission.getInstance().ADMIN) && !player.isOp()) {
          e.disallow(Result.KICK_FULL, "§cO torneio já iniciou!\n\n§cAguarde para entrar quando estiver aberto!");
       }
 
@@ -61,7 +61,7 @@ public class EndListeners implements Listener {
             }
          }
 
-         if (player.hasPermission(Permission.getInstance().ADMIN)) {
+         if (player.hasPermission(Permission.getInstance().ADMIN) || player.isOp()) {
             player.performCommand("admin");
             KitAPI.getInstance().removeKit(player);
             KitAPI.getInstance().removeKit2(player);

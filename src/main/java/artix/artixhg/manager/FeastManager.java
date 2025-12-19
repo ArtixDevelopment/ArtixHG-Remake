@@ -43,7 +43,10 @@ public class FeastManager {
 
             for(double d1 = (double)(-radius); d1 <= (double)radius; ++d1) {
                for(double d2 = (double)(-radius); d2 <= (double)radius; ++d2) {
-                  Location locationradius = new Location((World)Bukkit.getWorlds().get(0), location.getX() + d1, location.getY(), location.getZ() + d2);
+                  java.util.List<World> worlds = Bukkit.getWorlds();
+                  World world = (worlds != null && !worlds.isEmpty()) ? worlds.get(0) : null;
+                  if (world == null) continue;
+                  Location locationradius = new Location(world, location.getX() + d1, location.getY(), location.getZ() + d2);
                   if (locationradius.distance(location) <= (double)radius) {
                      this.removerEmbaixo(locationradius.getBlock());
                   }
@@ -300,7 +303,13 @@ public class FeastManager {
    private void spawnarFeast(Location location) {
       try {
          Schematic sch = Schematic.getInstance().carregarSchematics(new File(Main.getPlugin().getDataFolder(), "schematics/feast.schematic"));
-         Schematic.getInstance().generateSchematic((World)Bukkit.getWorlds().get(0), location, sch, Manager.getInstance().feast);
+         java.util.List<World> worlds = Bukkit.getWorlds();
+         if (worlds != null && !worlds.isEmpty()) {
+            World world = worlds.get(0);
+            if (world != null) {
+               Schematic.getInstance().generateSchematic(world, location, sch, Manager.getInstance().feast);
+            }
+         }
       } catch (DataException | IOException var3) {
          Bukkit.getLogger().info("ERRO: " + var3.getMessage());
       }
@@ -311,7 +320,11 @@ public class FeastManager {
       Location location = bloco.getLocation();
       location.setY(location.getY() + 1.0D);
 
-      for(Block noBlock = ((World)Bukkit.getWorlds().get(0)).getBlockAt(location); location.getY() < (double)((World)Bukkit.getWorlds().get(0)).getMaxHeight(); noBlock = ((World)Bukkit.getWorlds().get(0)).getBlockAt(location)) {
+      java.util.List<World> worlds = Bukkit.getWorlds();
+      if (worlds == null || worlds.isEmpty()) return;
+      World world = worlds.get(0);
+      if (world == null) return;
+      for(Block noBlock = world.getBlockAt(location); location.getY() < (double)world.getMaxHeight(); noBlock = world.getBlockAt(location)) {
          noBlock.setType(Material.AIR);
          location.setY(location.getY() + 1.0D);
       }

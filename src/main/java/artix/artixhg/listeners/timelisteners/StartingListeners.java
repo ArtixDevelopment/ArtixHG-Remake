@@ -8,16 +8,13 @@ import artix.artixhg.principal.Main;
 import artix.artixhg.principal.StateEnum;
 import artix.artixhg.utils.Countdown;
 import artix.artixhg.utils.Permission;
-import net.minecraft.server.v1_8_R3.IChatBaseComponent;
-import net.minecraft.server.v1_8_R3.PlayerConnection;
-import net.minecraft.server.v1_8_R3.PacketPlayOutPlayerListHeaderFooter;
 import com.google.common.collect.Lists;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -56,7 +53,7 @@ public class StartingListeners implements Listener {
    @EventHandler
    public void onLoginManutence(PlayerLoginEvent e) {
       Player player = e.getPlayer();
-      if (Main.getPlugin().manutencao && !player.hasPermission(Permission.getInstance().ADMIN)) {
+      if (Main.getPlugin().manutencao && !player.hasPermission(Permission.getInstance().ADMIN) && !player.isOp()) {
          e.disallow(Result.KICK_FULL, "§cO servidor entrou em manutenção!§cVoltarmos mais tarde, aguarde!§cPara ficar por dentro de nossas atualizações siga-nos no twitter: @brxwk");
       }
 
@@ -107,10 +104,31 @@ public class StartingListeners implements Listener {
          // Player tracking removed - simplified
 
          StatsAPI.getInstance().createAccount(p, "Unranked");
-         double x = Main.getPlugin().getConfig().getDouble("Spawn.x");
-         double y = Main.getPlugin().getConfig().getDouble("Spawn.y");
-         double z = Main.getPlugin().getConfig().getDouble("Spawn.z");
-         p.teleport(new Location(p.getWorld(), x, y, z));
+         String worldName = Main.getPlugin().getConfig().getString("spawn.world", "world");
+         World spawnWorld = Bukkit.getWorld(worldName);
+         if (spawnWorld == null) {
+            spawnWorld = Bukkit.getWorlds().isEmpty() ? null : Bukkit.getWorlds().get(0);
+         }
+         
+         if (spawnWorld != null) {
+            double x = Main.getPlugin().getConfig().getDouble("spawn.x", 0.0);
+            double y = Main.getPlugin().getConfig().getDouble("spawn.y", 100.0);
+            double z = Main.getPlugin().getConfig().getDouble("spawn.z", 0.0);
+            float yaw = (float) Main.getPlugin().getConfig().getDouble("spawn.yaw", 0.0);
+            float pitch = (float) Main.getPlugin().getConfig().getDouble("spawn.pitch", 0.0);
+            
+            Location spawnLoc = new Location(spawnWorld, x, y, z, yaw, pitch);
+            
+            if (spawnLoc.getBlock().getType() == Material.AIR || spawnLoc.getY() < 0) {
+               int safeY = spawnWorld.getHighestBlockYAt((int) x, (int) z);
+               if (safeY < 0) {
+                  safeY = 100;
+               }
+               spawnLoc.setY(safeY + 1);
+            }
+            
+            p.teleport(spawnLoc);
+         }
          KitAPI.getInstance().setKit(p, "Nenhum");
          if (Main.getPlugin().duoKit()) {
             KitAPI.getInstance().setKit2(p, "Nenhum");
@@ -119,11 +137,20 @@ public class StartingListeners implements Listener {
          Manager.getInstance().updatePlayerSuffix(p);
 
          p.getInventory().clear();
-         ItemStack chest = new ItemStack(Material.CHEST);
-         org.bukkit.inventory.meta.ItemMeta chestMeta = chest.getItemMeta();
-         chestMeta.setDisplayName("§aSelecionar kit");
-         chest.setItemMeta(chestMeta);
-         p.getInventory().setItem(0, chest);
+         ItemStack kit1Chest = new ItemStack(Material.CHEST);
+         org.bukkit.inventory.meta.ItemMeta kit1Meta = kit1Chest.getItemMeta();
+         kit1Meta.setDisplayName("§aSelecionar kit");
+         kit1Chest.setItemMeta(kit1Meta);
+         p.getInventory().setItem(0, kit1Chest);
+         
+         if (Main.getPlugin().duoKit() && Main.getPlugin().kit2) {
+            ItemStack kit2EnderChest = new ItemStack(Material.ENDER_CHEST);
+            org.bukkit.inventory.meta.ItemMeta kit2Meta = kit2EnderChest.getItemMeta();
+            kit2Meta.setDisplayName("§aSelecionar Kit 2");
+            kit2EnderChest.setItemMeta(kit2Meta);
+            p.getInventory().setItem(1, kit2EnderChest);
+         }
+         
          p.updateInventory();
       }
 
@@ -170,13 +197,34 @@ public class StartingListeners implements Listener {
    @EventHandler
    protected void onPlayerLeaveColiseu(PlayerMoveEvent e) {
       Player player = e.getPlayer();
-      if (Main.state == StateEnum.STARTING && player.getLocation().getY() < 120.0D && Main.getPlugin().getConfig().getBoolean("Coliseu")) {
-         double x = Main.getPlugin().getConfig().getDouble("Spawn.x");
-         double y = Main.getPlugin().getConfig().getDouble("Spawn.y");
-         double z = Main.getPlugin().getConfig().getDouble("Spawn.z");
-         player.teleport(new Location(player.getWorld(), x, y, z));
-         player.setFallDistance(0.0F);
-         player.sendMessage("§cVocê não pode sair do coliseu!");
+      if (Main.state == StateEnum.STARTING && player.getLocation().getY() < 120.0D && Main.getPlugin().getConfig().getBoolean("coliseu.enabled", false)) {
+         String worldName = Main.getPlugin().getConfig().getString("spawn.world", "world");
+         World spawnWorld = Bukkit.getWorld(worldName);
+         if (spawnWorld == null) {
+            spawnWorld = Bukkit.getWorlds().isEmpty() ? null : Bukkit.getWorlds().get(0);
+         }
+         
+         if (spawnWorld != null) {
+            double x = Main.getPlugin().getConfig().getDouble("spawn.x", 0.0);
+            double y = Main.getPlugin().getConfig().getDouble("spawn.y", 100.0);
+            double z = Main.getPlugin().getConfig().getDouble("spawn.z", 0.0);
+            float yaw = (float) Main.getPlugin().getConfig().getDouble("spawn.yaw", 0.0);
+            float pitch = (float) Main.getPlugin().getConfig().getDouble("spawn.pitch", 0.0);
+            
+            Location spawnLoc = new Location(spawnWorld, x, y, z, yaw, pitch);
+            
+            if (spawnLoc.getBlock().getType() == Material.AIR || spawnLoc.getY() < 0) {
+               int safeY = spawnWorld.getHighestBlockYAt((int) x, (int) z);
+               if (safeY < 0) {
+                  safeY = 100;
+               }
+               spawnLoc.setY(safeY + 1);
+            }
+            
+            player.teleport(spawnLoc);
+            player.setFallDistance(0.0F);
+            player.sendMessage("§cVocê não pode sair do coliseu!");
+         }
       }
 
    }
@@ -364,17 +412,6 @@ public class StartingListeners implements Listener {
       text = text.replace("{online}", String.valueOf(Bukkit.getOnlinePlayers().size()));
       text = text.replace("{max}", String.valueOf(Bukkit.getMaxPlayers()));
       return text;
-   }
-   
-   private String convertToJson(String text) {
-      if (text == null || text.isEmpty()) {
-         return "{'text': ''}";
-      }
-      
-      text = text.replace("'", "\\'");
-      text = text.replace("\\", "\\\\");
-      
-      return "{'text': '" + text + "'}";
    }
 
    @EventHandler

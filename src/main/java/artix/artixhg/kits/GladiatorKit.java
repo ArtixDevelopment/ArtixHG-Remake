@@ -44,7 +44,7 @@ public class GladiatorKit implements Listener {
    @EventHandler
    public void onPlace2(BlockPlaceEvent e) {
       Player player = e.getPlayer();
-      if (fighting.containsKey(player)) {
+      if (fighting.containsKey(player.getName())) {
          blockplaced.add(e.getBlockReplacedState());
       }
 
