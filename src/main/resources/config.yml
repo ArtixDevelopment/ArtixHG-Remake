@@ -4,7 +4,7 @@
 # ██║  ██║██║   ██║██║███╗██║██║     ██╔══╝  ╚════██║╚════██║    ██╔══██║██║   ██║
 # ██████╔╝╚██████╔╝╚███╔███╔╝███████╗███████╗███████║███████║    ██║  ██║╚██████╔╝
 # ╚═════╝  ╚═════╝  ╚══╝╚══╝ ╚══════╝╚══════╝╚══════╝╚══════╝    ╚═╝  ╚═╝ ╚═════╝
-# DowlessHG by Faastyzin -ArtixDevelopment
+# ArtixHG Remaped fromDowlessHG by Faastyzin -ArtixDevelopment
 # https://github.com/ArtixDevelopment
 # https://discord.gg/artixdevelopment
 # https://www.artixdevelopment.com
@@ -13,7 +13,7 @@
 # https://www.artixdevelopment.com/dowlesshg/
 
 settings:
-  prefix: '&bDowlessHG'
+  prefix: '&bArtixHG'
   ip: 1
   site: 'loja.artixdevelopment.com'
   duo-kit: true # true = DoubleKit, false = SingleKit
@@ -50,7 +50,7 @@ MongoDB:
 
 tablist:
   enabled: true # true = Tablist habilitado, false = Tablist desabilitado
-  header: '&b&lDOWLESSHG &fSeja bem vindo ao servidor!'
+  header: '&b&lArtixHG &fSeja bem vindo ao servidor!'
   footer: '&f &a{site}'
   # Placeholders disponíveis:
   # {player} - Nome do jogador
@@ -59,7 +59,7 @@ tablist:
   # {max} - Número máximo de jogadores
 
 chat:
-  format: '{rank} &7{player}&7: &f{message}'
+  format: '{rank} {displayname}{player} &7» &f{message}'
   spam-delay: 80
   blocked-commands:
     - '/spawn'

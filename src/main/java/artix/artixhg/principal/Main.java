@@ -204,6 +204,20 @@ public class Main extends JavaPlugin {
             
             Manager.getInstance().setupConfigs();
             artix.artixhg.manager.ArenaManager.getInstance().loadArenas();
+            
+            // Initialize new managers
+            artix.artixhg.manager.DailyChallengeManager.getInstance().loadChallenges();
+            artix.artixhg.manager.AchievementManager.getInstance().loadAchievements();
+            artix.artixhg.manager.CrateManager.getInstance().loadCrates();
+            artix.artixhg.manager.DailyRewardManager.getInstance().createDefaultRewards();
+            artix.artixhg.manager.GameModeManager.getInstance().loadGameModes();
+            artix.artixhg.manager.TemporaryEventManager.getInstance().loadScheduledEvents();
+            artix.artixhg.manager.HologramManager.getInstance().initialize();
+            artix.artixhg.manager.CustomArenaManager.getInstance().loadTemplates();
+            artix.artixhg.manager.CustomKitManager.getInstance().loadCustomKits();
+            artix.artixhg.manager.CustomMessageManager.getInstance().loadLanguages();
+            artix.artixhg.integration.DiscordIntegration.getInstance().initialize();
+            
             Manager.getInstance().startingTime();
             registerCmds();
             registerEvents();

@@ -66,30 +66,6 @@ admin:
   pickup-enabled: "&aPickup ativado!"
   pickup-disabled: "&cPickup desativado!"
 
-rank:
-  upgraded: "&cVocê upou para o rank: {rank}"
-  symbols:
-    unranked: "&f-"
-    primary: "&a☰"
-    advanced: "&e☲"
-    expert: "&1☷"
-    silver: "&7✶"
-    gold: "&e✶"
-    diamond: "&b✦"
-    elite: "&5✹"
-    master: "&6✫"
-    legendary: "&4✪"
-
-tell:
-  usage: "&cUtilize: /tell (nick) (mensagem) ou /tell (on|off)"
-  enabled: "&aSeu tell foi ativado!"
-  already-enabled: "&cSeu tell já está ativado!"
-  disabled: "&cSeu tell foi desativado!"
-  already-disabled: "&cSeu tell já está desativado!"
-  sent: "&7[Você -> {player}] {message}"
-  received: "&7[{player} -> Você] {message}"
-  offline: "&cJogador offline!"
-
 autobroadcast:
   - "&b&lARTIXHG &7» &aVisite nossa loja: {site}"
   - "&b&lARTIXHG &7» &aUse /kit para selecionar seu kit!"

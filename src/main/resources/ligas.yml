@@ -1,0 +1,161 @@
+rank:
+  # Mensagens de upgrade
+  upgraded: "&aVocê upou para o rank: {rank}"
+  upgrade-title: "&6&l═══════════════════════"
+  upgrade-subtitle: "&e&lRANK UPGRADE!"
+  upgrade-progress: "&7Progresso para próximo rank: &a{current_kills}/{required_kills} &7kills &7| &a{current_wins}/{required_wins} &7wins"
+  upgrade-broadcast: "&6{player} &eupou para o rank &a{rank}!"
+  
+  # Símbolos dos ranks (usados no chat, scoreboard, etc)
+  symbols:
+    unranked: "&fUnranked -"
+    primary: "&aPrimary ☰"
+    advanced: "&eAdvanced ☲"
+    expert: "&1Expert ☷"
+    silver: "&7Silver ✶"
+    gold: "&eGold ✶"
+    diamond: "&bDiamond ✦"
+    elite: "&5Elite ✹"
+    master: "&6Master ✫"
+    legendary: "&4Legendary ✪"
+  
+  # Nomes completos dos ranks (para exibição)
+  names:
+    unranked: "&fUnranked"
+    primary: "&aPrimary"
+    advanced: "&eAdvanced"
+    expert: "&1Expert"
+    silver: "&7Silver"
+    gold: "&eGold"
+    diamond: "&bDiamond"
+    elite: "&5Elite"
+    master: "&6Master"
+    legendary: "&4Legendary"
+  
+  # Prefixos para chat (opcional, pode ser diferente do símbolo)
+  prefixes:
+    unranked: "&f[Unranked]"
+    primary: "&a[Primary]"
+    advanced: "&e[Advanced]"
+    expert: "&1[Expert]"
+    silver: "&7[Silver]"
+    gold: "&e[Gold]"
+    diamond: "&b[Diamond]"
+    elite: "&5[Elite]"
+    master: "&6[Master]"
+    legendary: "&4[Legendary]"
+  
+  # Cores para uso em outros sistemas (hex/rgb)
+  # Somente nas versões Atuais "1.20.1"
+  colors:
+    unranked: "#FFFFFF"
+    primary: "#55FF55"
+    advanced: "#FFFF55"
+    expert: "#0000AA"
+    silver: "#AAAAAA"
+    gold: "#FFAA00"
+    diamond: "#55FFFF"
+    elite: "#AA00AA"
+    master: "#FFAA00"
+    legendary: "#FF0000"
+  
+  # Permissões especiais por rank (opcional)
+  permissions:
+    unranked: []
+    primary: []
+    advanced: []
+    expert: []
+    silver: []
+    gold: []
+    diamond: []
+    elite: []
+    master: []
+    legendary: []
+  
+  # Recompensas adicionais por rank (além das do config.yml)
+  rewards:
+    unranked:
+      coins: 0
+      items: []
+      commands: []
+    primary:
+      coins: 0
+      items: []
+      commands: []
+    advanced:
+      coins: 0
+      items: []
+      commands: []
+    expert:
+      coins: 0
+      items: []
+      commands: []
+    silver:
+      coins: 0
+      items: []
+      commands: []
+    gold:
+      coins: 0
+      items: []
+      commands: []
+    diamond:
+      coins: 0
+      items: []
+      commands: []
+    elite:
+      coins: 0
+      items: []
+      commands: []
+    master:
+      coins: 0
+      items: []
+      commands: []
+    legendary:
+      coins: 0
+      items: []
+      commands: []
+  
+  # Configurações de exibição
+  display:
+    # Mostrar rank no tablist
+    show-in-tablist: true
+    # Mostrar rank no scoreboard
+    show-in-scoreboard: true
+    # Mostrar rank no chat
+    show-in-chat: true
+    # Mostrar rank no nome do jogador (nametag)
+    show-in-nametag: true
+    # Formato do nametag: {rank} {player} ou {player} {rank}
+    nametag-format: "{player} {rank}"
+  
+  # Sistema de progresso visual
+  progress:
+    # Habilitar barra de progresso no scoreboard
+    enabled: true
+    # Símbolo preenchido
+    filled: "&a█"
+    # Símbolo vazio
+    empty: "&7█"
+    # Tamanho da barra (caracteres)
+    length: 20
+    # Formato: "&7Progresso: {bar} &7({percent}%)"
+    format: 
+    - "&7Progresso:-"
+    - " &7{bar} &7({percent}%)"
+  
+  # Sistema de notificações
+  notifications:
+    # Notificar quando próximo de upar (ex: 90% do progresso)
+    near-upgrade: true
+    # Percentual para notificar (0-100)
+    near-upgrade-percent: 90
+    # Mensagem quando próximo de upar
+    near-upgrade-message: "&eVocê está próximo de upar! &7({percent}% completo)"
+    # Broadcast quando alguém upa
+    broadcast-upgrade: false
+    # Som ao upar (nome do som do Minecraft)
+    upgrade-sound: "LEVEL_UP"
+    # Volume do som (0.0 - 1.0)
+    upgrade-sound-volume: 1.0
+    # Pitch do som (0.0 - 2.0)
+    upgrade-sound-pitch: 1.0

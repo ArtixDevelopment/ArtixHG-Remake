@@ -696,7 +696,6 @@ public class Manager {
       int kills = statsAPI.getKills(player);
       int wins = statsAPI.getWins(player);
       
-      artix.artixhg.api.MessagesAPI messages = artix.artixhg.api.MessagesAPI.getInstance();
       org.bukkit.configuration.file.FileConfiguration config = Main.getPlugin().getConfig();
       
       String[] ranks = {"Unranked", "Primary", "Advanced", "Expert", "Silver", "Gold", "Diamond", "Elite", "Master", "Legendary"};
@@ -716,7 +715,10 @@ public class Manager {
                String message = config.getString("ranks.rewards.rank-upgrade.message", "&aVocê subiu de rank! &e+{coins} coins");
                message = message.replace("{rank}", rank).replace("{coins}", String.valueOf(rewardCoins));
                player.sendMessage(org.bukkit.ChatColor.translateAlternateColorCodes('&', message));
-               messages.sendMessage(player, "rank.upgraded", "{rank}", rank);
+               org.bukkit.configuration.file.FileConfiguration ligas = artix.artixhg.api.ConfigAPI.getInstance().getLigas();
+               String upgradedMessage = ligas.getString("rank.upgraded", "&cVocê upou para o rank: {rank}");
+               upgradedMessage = upgradedMessage.replace("{rank}", rank);
+               player.sendMessage(org.bukkit.ChatColor.translateAlternateColorCodes('&', upgradedMessage));
                updatePlayerSuffix(player);
                break;
             }
@@ -790,31 +792,31 @@ public class Manager {
       }
       
       String ranking = StatsAPI.getInstance().getRank(player);
-      artix.artixhg.api.MessagesAPI messages = artix.artixhg.api.MessagesAPI.getInstance();
+      org.bukkit.configuration.file.FileConfiguration ligas = artix.artixhg.api.ConfigAPI.getInstance().getLigas();
       
       if ("Unranked".equals(ranking)) {
-         return messages.getMessage("rank.symbols.unranked", false);
+         return org.bukkit.ChatColor.translateAlternateColorCodes('&', ligas.getString("rank.symbols.unranked", "&f-"));
       } else if ("Primary".equals(ranking)) {
-         return messages.getMessage("rank.symbols.primary", false);
+         return org.bukkit.ChatColor.translateAlternateColorCodes('&', ligas.getString("rank.symbols.primary", "&a☰"));
       } else if ("Advanced".equals(ranking)) {
-         return messages.getMessage("rank.symbols.advanced", false);
+         return org.bukkit.ChatColor.translateAlternateColorCodes('&', ligas.getString("rank.symbols.advanced", "&e☲"));
       } else if ("Expert".equals(ranking)) {
-         return messages.getMessage("rank.symbols.expert", false);
+         return org.bukkit.ChatColor.translateAlternateColorCodes('&', ligas.getString("rank.symbols.expert", "&1☷"));
       } else if ("Silver".equals(ranking)) {
-         return messages.getMessage("rank.symbols.silver", false);
+         return org.bukkit.ChatColor.translateAlternateColorCodes('&', ligas.getString("rank.symbols.silver", "&7✶"));
       } else if ("Gold".equals(ranking)) {
-         return messages.getMessage("rank.symbols.gold", false);
+         return org.bukkit.ChatColor.translateAlternateColorCodes('&', ligas.getString("rank.symbols.gold", "&e✶"));
       } else if ("Diamond".equals(ranking)) {
-         return messages.getMessage("rank.symbols.diamond", false);
+         return org.bukkit.ChatColor.translateAlternateColorCodes('&', ligas.getString("rank.symbols.diamond", "&b✦"));
       } else if ("Elite".equals(ranking)) {
-         return messages.getMessage("rank.symbols.elite", false);
+         return org.bukkit.ChatColor.translateAlternateColorCodes('&', ligas.getString("rank.symbols.elite", "&5✹"));
       } else if ("Master".equals(ranking)) {
-         return messages.getMessage("rank.symbols.master", false);
+         return org.bukkit.ChatColor.translateAlternateColorCodes('&', ligas.getString("rank.symbols.master", "&6✫"));
       } else if ("Legendary".equals(ranking)) {
-         return messages.getMessage("rank.symbols.legendary", false);
+         return org.bukkit.ChatColor.translateAlternateColorCodes('&', ligas.getString("rank.symbols.legendary", "&4✪"));
       }
       
-      return messages.getMessage("rank.symbols.unranked", false);
+      return org.bukkit.ChatColor.translateAlternateColorCodes('&', ligas.getString("rank.symbols.unranked", "&f-"));
    }
    
    public String getRankName(Player player) {
