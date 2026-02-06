@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import artix.artixhg.anymore.FOP;
+
 import artix.artixhg.api.ConfigAPI;
 import artix.artixhg.api.MessagesAPI;
 import artix.artixhg.api.MysqlAPI;
@@ -512,7 +512,6 @@ public class Main extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new cmdAdmin(), this);
         Bukkit.getPluginManager().registerEvents(new cmdBuild(), this);
         Bukkit.getPluginManager().registerEvents(new cmdDano(), this);
-        Bukkit.getPluginManager().registerEvents(new FOP(), this);
         Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.ChatListener(), this);
         Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.CommandListener(), this);
         Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.WorldListener(), this);

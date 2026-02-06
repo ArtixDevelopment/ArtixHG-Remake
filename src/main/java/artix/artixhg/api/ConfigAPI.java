@@ -23,8 +23,10 @@ public class ConfigAPI {
         loadConfig("status");
         loadConfig("bugs");
         loadConfig("messages");
+        loadConfig("ligas");
         loadConfig("arenas");
         loadConfig("history");
+        loadConfig("leaderboards");
     }
 
     public void loadConfig(String name) {
@@ -93,6 +95,10 @@ public class ConfigAPI {
 
     public FileConfiguration getMessages() {
         return getConfig("messages");
+    }
+
+    public FileConfiguration getLigas() {
+        return getConfig("ligas");
     }
 
     public void setConfig(String name, FileConfiguration config) {

@@ -288,5 +288,20 @@ public class MongoDBAPI {
         
         return results;
     }
+    
+    public List<Document> getAllPlayers() {
+        List<Document> results = new ArrayList<>();
+        if (!isConnected()) {
+            return results;
+        }
+        
+        try {
+            playersCollection.find().into(results);
+        } catch (Exception e) {
+            Main.getPlugin().getLogger().warning("Failed to get all players from MongoDB: " + e.getMessage());
+        }
+        
+        return results;
+    }
 }
 
