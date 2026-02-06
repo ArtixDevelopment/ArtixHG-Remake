@@ -53,6 +53,11 @@ public class StatsAPI {
          ConfigAPI.getInstance().getStats().set("jogadores." + uuid + ".kills", this.getKills(p) + kills);
          ConfigAPI.getInstance().save("status", ConfigAPI.getInstance().getStats());
       }
+      
+      // Atualiza cache do ranking global
+      if (kills > 0) {
+         artix.artixhg.manager.GlobalRankingManager.getInstance().invalidatePlayerCache(p);
+      }
    }
 
    public void addDeaths(Player p, int mortes) {
@@ -80,6 +85,11 @@ public class StatsAPI {
       } else {
          ConfigAPI.getInstance().getStats().set("jogadores." + uuid + ".wins", this.getWins(player) + wins);
          ConfigAPI.getInstance().save("status", ConfigAPI.getInstance().getStats());
+      }
+      
+      // Atualiza cache do ranking global
+      if (wins > 0) {
+         artix.artixhg.manager.GlobalRankingManager.getInstance().invalidatePlayerCache(player);
       }
    }
 

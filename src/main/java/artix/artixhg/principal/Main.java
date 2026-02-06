@@ -137,21 +137,9 @@ public class Main extends JavaPlugin {
                 this.reloadConfig();
             }
             this.config = this.getConfig();
-            getLogger().info(" [DEBUG] Config carregado. License key presente: " + (this.config.contains("license") && !this.config.getString("license", "").isEmpty()));
+            getLogger().info(" [DEBUG] Config carregado.");
         } catch (Exception e) {
             getLogger().warning("Failed to save default config: " + e.getMessage());
-        }
-        
-        artix.artixhg.security.LicenseManager license = artix.artixhg.security.LicenseManager.getInstance();
-        if (!license.checkLicense()) {
-            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + " ERRO DE LICENCA: Key invalida ou nao configurada!" + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + " Por favor, configure sua key de licenca no config.yml:" + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + " license.key: 'SUA-KEY-AQUI'" + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + " O plugin sera desabilitado." + ChatColor.RESET);
-            getLogger().severe(ChatColor.RED + "================================================================" + ChatColor.RESET);
-            Bukkit.getPluginManager().disablePlugin(this);
-            return;
         }
         
         getLogger().info(" [INFO] Verificando integridade dos arquivos...");
@@ -185,6 +173,9 @@ public class Main extends JavaPlugin {
             ConfigAPI.getInstance().setup();
             MessagesAPI.getInstance().setup();
             
+            // Inicializa animação do título do scoreboard
+            artix.artixhg.scoreboard.ScoreboardTitleAnimation.getInstance().loadFromConfig();
+            
             String dbType = getConfig().getString("database.type", "flatfile").toLowerCase();
             if (dbType.equals("mongodb")) {
                 String connectionString = getConfig().getString("MongoDB.connection-string", "mongodb://localhost:27017");
@@ -217,6 +208,8 @@ public class Main extends JavaPlugin {
             artix.artixhg.manager.CustomKitManager.getInstance().loadCustomKits();
             artix.artixhg.manager.CustomMessageManager.getInstance().loadLanguages();
             artix.artixhg.integration.DiscordIntegration.getInstance().initialize();
+            artix.artixhg.manager.RankLeaderboardManager.getInstance().initialize();
+            artix.artixhg.manager.GlobalRankingManager.getInstance().initialize();
             
             Manager.getInstance().startingTime();
             registerCmds();
@@ -268,6 +261,8 @@ public class Main extends JavaPlugin {
         if (artix.artixhg.api.MongoDBAPI.getInstance().isConnected()) {
             artix.artixhg.api.MongoDBAPI.getInstance().disconnect();
         }
+        
+        artix.artixhg.manager.GlobalRankingManager.getInstance().shutdown();
     }
 
     private void printStartupMessage() {
@@ -404,6 +399,8 @@ public class Main extends JavaPlugin {
         loadSettings();
         ConfigAPI.getInstance().reloadAll();
         MessagesAPI.getInstance().reload();
+        artix.artixhg.scoreboard.ScoreboardTitleAnimation.getInstance().reload();
+        artix.artixhg.manager.GlobalRankingManager.getInstance().reload();
     }
 
     public static Main getPlugin() {
@@ -465,6 +462,8 @@ public class Main extends JavaPlugin {
         CommandArg.registerCommand(this, "top", new artix.artixhg.cmds.allatorycmds.cmdTop());
         CommandArg.registerCommand(this, "bounty", new artix.artixhg.cmds.allatorycmds.cmdBounty());
         CommandArg.registerCommand(this, "recompensa", new artix.artixhg.cmds.allatorycmds.cmdBounty());
+        CommandArg.registerCommand(this, "rankleaderboard", new artix.artixhg.cmds.staffcmds.cmdRankLeaderboard());
+        CommandArg.registerCommand(this, "map", new artix.artixhg.cmds.staffcmds.cmdMap());
     }
 
     public void registerHabilitys() {

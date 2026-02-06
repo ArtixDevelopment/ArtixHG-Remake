@@ -369,9 +369,14 @@ public class Manager {
          this.copiarConfig(Main.getPlugin().getResource("schematics/minifeast.schematic"), file);
       }
 
-      file = new File(schematicsFolder, "bolo.png");
+      File boloFolder = new File(Main.getPlugin().getDataFolder(), "bolo");
+      if (!boloFolder.exists()) {
+         boloFolder.mkdirs();
+      }
+      
+      file = new File(boloFolder, "bolo.png");
       if (!file.exists()) {
-         this.copiarConfig(Main.getPlugin().getResource("schematics/bolo.png"), file);
+         this.copiarConfig(Main.getPlugin().getResource("bolo/bolo.png"), file);
       }
 
       file = new File(schematicsFolder, "arenapequena.schematic");
@@ -834,13 +839,35 @@ public class Manager {
       
       String rankSymbol = getSimbolRanking(player);
       String rankName = getRankName(player);
+      String rankWithPosition = getRankWithPosition(player);
+      String rankPosition = GlobalRankingManager.getInstance().getFormattedPosition(player);
       
       return message
-         .replace("{rank}", rankSymbol)
+         .replace("{rank}", rankWithPosition) // Por padrão, usa rank com posição
          .replace("{rank_symbol}", rankSymbol)
          .replace("{rank_name}", rankName)
+         .replace("{rank_position}", rankPosition)
+         .replace("{rank_with_position}", rankWithPosition)
          .replace("{player}", player.getName())
          .replace("{displayname}", player.getDisplayName());
+   }
+   
+   /**
+    * Retorna o rank com posição no formato "RankName (Positionº)"
+    */
+   public String getRankWithPosition(Player player) {
+      if (player == null) {
+         return "Unranked";
+      }
+      
+      String rankName = getRankName(player);
+      String position = GlobalRankingManager.getInstance().getFormattedPosition(player);
+      
+      if (position.equals("Unranked")) {
+         return rankName;
+      }
+      
+      return rankName + " (" + position + ")";
    }
 
    public void setSpectador(Player player) {

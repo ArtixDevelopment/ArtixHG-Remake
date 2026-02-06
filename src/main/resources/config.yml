@@ -392,7 +392,14 @@ bounties:
       message: '&c&lRECOMPENSA AUTOMÁTICA! &e{player} &etem uma sequência de &c{streak} kills &ee ganhou &a{amount} coins &ena cabeça!'
 
 scoreboard:
-  title: '&b&lHG A1'
+  # Título estático (usado se frames não estiverem configurados)
+  title:
+    interval: 10  # Muda o frame a cada 1 segundo (20 ticks)
+    frames:
+      - '&b&lHG A1'
+      - '&a&lHG A1'
+      - '&e&lHG A1'
+      - '&c&lHG A1'
   starting:
     admin:
       lines:
@@ -495,3 +502,40 @@ scoreboard:
         - '&fModo: &b{modo}'
         - ''
         - '{site}'
+# Sistema de Classificação de Ranks (Leaderboard)
+rank-leaderboard:
+  # Intervalo de atualização automática (em segundos)
+  update-interval: 300
+  
+  # Configurações do holograma
+  hologram:
+    # Título do holograma
+    title: "&6&l=== TOP RANKS ==="
+    
+    # Formato de cada linha do ranking
+    # Placeholders disponíveis:
+    # {position} - Posição no ranking (1, 2, 3...)
+    # {player} - Nome do jogador (sem cor)
+    # {player_colored} - Nome do jogador com cor do rank
+    # {rank} - Símbolo do rank (com cor do rank)
+    # {rank_name} - Nome do rank (sem formatação)
+    # {rank_name_colored} - Nome do rank em negrito com cor do rank
+    # {kills} - Kills do jogador
+    # {wins} - Wins do jogador
+    format: "&7#{position} {player_colored} &7- {rank} {rank_name_colored}"
+    
+    # Mensagem quando não há jogadores
+    empty: "&7Nenhum jogador encontrado"
+
+# Sistema de Ranking Global (Classificação)
+ranking:
+  # Intervalo de atualização automática do ranking (em segundos)
+  # O ranking é atualizado periodicamente para refletir mudanças em kills e wins
+  update-interval: 300
+  
+  # Pesos para cálculo do score do ranking
+  # Score = (kills * kills-weight) + (wins * wins-weight)
+  # Exemplo: Se um jogador tem 100 kills e 5 wins:
+  # Score = (100 * 1) + (5 * 100) = 100 + 500 = 600
+  kills-weight: 1
+  wins-weight: 100

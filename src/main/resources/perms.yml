@@ -1,0 +1,427 @@
+# ██████╗ ███████╗██████╗ ███╗   ███╗███████╗███████╗██╗ ██████╗ ███╗   ██╗███████╗
+# ██╔══██╗██╔════╝██╔══██╗████╗ ████║██╔════╝██╔════╝██║██╔═══██╗████╗  ██║██╔════╝
+# ██████╔╝█████╗  ██████╔╝██╔████╔██║███████╗███████╗██║██║   ██║██╔██╗ ██║███████╗
+# ██╔═══╝ ██╔══╝  ██╔══██╗██║╚██╔╝██║╚════██║╚════██║██║██║   ██║██║╚██╗██║╚════██║
+# ██║     ███████╗██║  ██║██║ ╚═╝ ██║███████║███████║██║╚██████╔╝██║ ╚████║███████║
+# ╚═╝     ╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝╚══════╝╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝
+# ArtixHG - Sistema de Permissões
+# Este arquivo documenta todas as permissões disponíveis no plugin ArtixHG
+# Última atualização: 2026
+
+# ============================================================================
+# PERMISSÕES DE ADMINISTRAÇÃO
+# ============================================================================
+# Permissões gerais de administração do servidor
+
+admin:
+  permission: "artixhg.cmd.admin"
+  description: "Permissão principal de administrador. Dá acesso a todos os comandos administrativos."
+  default: false
+  commands:
+    - "/hgadmin"
+    - "/admin"
+    - "/map"
+    - "/rankleaderboard"
+  notes: "Esta permissão também permite bypass em várias verificações do plugin"
+
+# ============================================================================
+# PERMISSÕES DE COMANDOS
+# ============================================================================
+# Permissões específicas para comandos individuais
+
+commands:
+  # Comandos de Arena
+  arenas:
+    permission: "artixhg.cmd.createarena"
+    description: "Permite criar e configurar arenas"
+    default: false
+    commands:
+      - "/arena create"
+      - "/arena setspawn"
+      - "/arena setlobby"
+      - "/arena addchest"
+      - "/arena list"
+  
+  # Comandos de Build
+  build:
+    permission: "artixhg.cmd.build"
+    description: "Permite construir durante o jogo"
+    default: false
+    commands:
+      - "/build"
+  
+  # Comandos de Chat
+  chat:
+    permission: "artixhg.cmd.chat"
+    description: "Permite usar o chat durante o jogo"
+    default: true
+    commands:
+      - "Chat do jogo"
+  
+  # Comandos de Coins
+  coins:
+    permission: "artixhg.cmd.coins"
+    description: "Permite gerenciar coins de jogadores"
+    default: false
+    commands:
+      - "/coins give"
+      - "/coins remove"
+      - "/coins set"
+  
+  # Comandos de Dano
+  dano:
+    permission: "artixhg.cmd.dano"
+    description: "Permite ativar/desativar dano"
+    default: false
+    commands:
+      - "/dano"
+  
+  # Comandos de Evento
+  evento:
+    permission: "artixhg.cmd.event"
+    description: "Permite gerenciar eventos"
+    default: false
+    commands:
+      - "/evento"
+  
+  # Comandos de Fake
+  fake:
+    permission: "artixhg.cmd.fake"
+    description: "Permite enviar mensagens falsas"
+    default: false
+    commands:
+      - "/fake"
+      - "/tfake"
+  
+  # Comandos de Final Battle
+  finalbattle:
+    permission: "artixhg.cmd.finalbattle"
+    description: "Permite iniciar batalha final"
+    default: false
+    commands:
+      - "/finalbattle"
+  
+  # Comandos de Force Feast
+  forcefeast:
+    permission: "artixhg.cmd.forcefeast"
+    description: "Permite forçar spawn de feast"
+    default: false
+    commands:
+      - "/forcefeast"
+  
+  # Comandos de Force Kit
+  forcekit:
+    permission: "artixhg.cmd.forcekit"
+    description: "Permite forçar kit em jogadores"
+    default: false
+    commands:
+      - "/forcekit"
+      - "/forcekitall"
+  
+  # Comandos de Give Item Kit
+  giveitemkit:
+    permission: "artixhg.cmd.giveitemkit"
+    description: "Permite dar itens de kit manualmente"
+    default: false
+    commands:
+      - "/giveitemkit"
+  
+  # Comandos de InvSee
+  invsee:
+    permission: "artixhg.cmd.invsee"
+    description: "Permite ver inventário de outros jogadores"
+    default: false
+    commands:
+      - "/invsee"
+  
+  # Comandos de Kit Ready
+  kitready:
+    permission: "artixhg.cmd.kitready"
+    description: "Permite marcar kit como pronto"
+    default: false
+    commands:
+      - "/kitready"
+  
+  # Comandos de Manutenção
+  manutencao:
+    permission: "artixhg.cmd.manutencao"
+    description: "Permite ativar/desativar modo manutenção"
+    default: false
+    commands:
+      - "/manutencao"
+  
+  # Comandos de Pickup
+  pickup:
+    permission: "artixhg.cmd.pickup"
+    description: "Permite pegar itens do chão"
+    default: false
+    commands:
+      - "/pickup"
+  
+  # Comandos de Prision
+  prision:
+    permission: "artixhg.cmd.prision"
+    description: "Permite usar comando de prisão"
+    default: false
+    commands:
+      - "/prision"
+  
+  # Comandos de PvP
+  pvp:
+    permission: "artixhg.cmd.pvp"
+    description: "Permite ativar/desativar PvP"
+    default: false
+    commands:
+      - "/pvp"
+  
+  # Comandos de Set IP
+  setip:
+    permission: "artixhg.cmd.setip"
+    description: "Permite definir IP do servidor"
+    default: false
+    commands:
+      - "/setip"
+  
+  # Comandos de SKit
+  skit:
+    permission: "artixhg.cmd.skit"
+    description: "Permite usar comando de kit especial"
+    default: false
+    commands:
+      - "/skit"
+  
+  # Comandos de Start
+  start:
+    permission: "artixhg.cmd.start"
+    description: "Permite iniciar o jogo manualmente"
+    default: false
+    commands:
+      - "/iniciar"
+      - "/start"
+  
+  # Comandos de Tempo
+  tempo:
+    permission: "artixhg.cmd.time"
+    description: "Permite gerenciar tempo do jogo"
+    default: false
+    commands:
+      - "/tempo"
+  
+  # Comandos de Toggle Kit
+  togglekit:
+    permission: "artixhg.cmd.togglekit"
+    description: "Permite ativar/desativar kits"
+    default: false
+    commands:
+      - "/togglekit"
+  
+  # Comandos de Clear Drops
+  cleardrops:
+    permission: "artixhg.cmd.cleardrops"
+    description: "Permite limpar drops do chão"
+    default: false
+    commands:
+      - "/cleardrops"
+  
+  # Comandos de Account
+  account:
+    permission: "artixhg.cmd.account"
+    description: "Permite gerenciar contas de jogadores"
+    default: false
+    commands:
+      - "/account"
+
+# ============================================================================
+# PERMISSÕES DE KITS
+# ============================================================================
+# Permissões para usar kits específicos
+
+kits:
+  # Kit 1 (Kit Principal)
+  kit:
+    permission_base: "artixhg.kit."
+    description: "Permissão base para kits. Adicione o nome do kit após o ponto."
+    default: false
+    examples:
+      - "artixhg.kit.flash - Permite usar kit Flash"
+      - "artixhg.kit.archer - Permite usar kit Archer"
+      - "artixhg.kit.ninja - Permite usar kit Ninja"
+    commands:
+      - "/kit"
+      - "/kit buy <nome>"
+      - "/kit select <nome>"
+    notes: "Kits também podem ser comprados com coins se não tiver permissão"
+  
+  # Kit 2 (Kit Secundário - DoubleKit)
+  kit2:
+    permission_base: "artixhg.kit2."
+    description: "Permissão base para kits secundários (DoubleKit). Adicione o nome do kit após o ponto."
+    default: false
+    examples:
+      - "artixhg.kit2.flash - Permite usar kit Flash como segundo kit"
+      - "artixhg.kit2.archer - Permite usar kit Archer como segundo kit"
+    commands:
+      - "/kit2"
+      - "/kit2 buy <nome>"
+      - "/kit2 select <nome>"
+    notes: "Só funciona se DoubleKit estiver habilitado no config"
+
+# ============================================================================
+# PERMISSÕES DE GAMEPLAY
+# ============================================================================
+# Permissões relacionadas ao gameplay
+
+gameplay:
+  # Spectate
+  spectate:
+    permission: "artixhg.spectate"
+    description: "Permite entrar em modo espectador"
+    default: false
+    commands:
+      - "/specs"
+      - "/spectate"
+    notes: "Jogadores com esta permissão podem assistir jogos sem participar"
+  
+  # Respawn
+  respawn:
+    permission: "artixhg.respawn"
+    description: "Permite respawnar após morte"
+    default: false
+    notes: "Se não tiver esta permissão, jogador não pode respawnar automaticamente"
+
+# ============================================================================
+# PERMISSÕES DE TAGS
+# ============================================================================
+# Permissões para tags especiais
+
+tags:
+  tag:
+    permission_base: "beta.tag."
+    description: "Permissão base para tags especiais. Adicione o nome da tag após o ponto."
+    default: false
+    examples:
+      - "beta.tag.vip - Tag VIP"
+      - "beta.tag.mvp - Tag MVP"
+      - "beta.tag.legend - Tag Legend"
+    notes: "Tags aparecem no chat e no tablist"
+
+# ============================================================================
+# PERMISSÕES DE BOUNTY/RECOMPENSA
+# ============================================================================
+# Permissões relacionadas ao sistema de recompensas
+
+bounty:
+  # Bounty Remove (Admin)
+  remove:
+    permission: "artixhg.bounty.remove"
+    description: "Permite remover recompensas de jogadores"
+    default: false
+    commands:
+      - "/bounty remove"
+      - "/recompensa remove"
+    notes: "Apenas administradores podem remover recompensas"
+
+# ============================================================================
+# PERMISSÕES WILDCARD
+# ============================================================================
+# Permissões que dão acesso a múltiplas funcionalidades
+
+wildcards:
+  # Todas as permissões
+  all:
+    permission: "artixhg.*"
+    description: "Dá acesso a todas as permissões do plugin"
+    default: false
+    notes: "Use com cuidado! Dá acesso total ao plugin"
+  
+  # Todas as permissões de comandos
+  all_commands:
+    permission: "artixhg.cmd.*"
+    description: "Dá acesso a todos os comandos administrativos"
+    default: false
+  
+  # Todas as permissões de kits
+  all_kits:
+    permission: "artixhg.kit.*"
+    description: "Dá acesso a todos os kits"
+    default: false
+  
+  # Todas as permissões de kits secundários
+  all_kits2:
+    permission: "artixhg.kit2.*"
+    description: "Dá acesso a todos os kits secundários"
+    default: false
+
+# ============================================================================
+# EXEMPLOS DE CONFIGURAÇÃO
+# ============================================================================
+# Exemplos de como configurar permissões em plugins de permissão
+
+examples:
+  # LuckPerms
+  luckperms: |
+    # Dar todas as permissões de admin
+    /lp user <jogador> permission set artixhg.cmd.admin
+    
+    # Dar permissão de kit específico
+    /lp user <jogador> permission set artixhg.kit.flash
+    
+    # Dar permissão de espectador
+    /lp user <jogador> permission set artixhg.spectate
+    
+    # Dar todas as permissões
+    /lp user <jogador> permission set artixhg.*
+  
+  # PermissionsEx
+  permissionsex: |
+    # Dar todas as permissões de admin
+    /pex user <jogador> add artixhg.cmd.admin
+    
+    # Dar permissão de kit específico
+    /pex user <jogador> add artixhg.kit.flash
+    
+    # Dar permissão de espectador
+    /pex user <jogador> add artixhg.spectate
+    
+    # Dar todas as permissões
+    /pex user <jogador> add artixhg.*
+  
+  # GroupManager
+  groupmanager: |
+    # Adicionar ao grupo no config.yml
+    groups:
+      admin:
+        permissions:
+          - artixhg.cmd.admin
+          - artixhg.*
+      vip:
+        permissions:
+          - artixhg.kit.flash
+          - artixhg.kit.archer
+          - artixhg.spectate
+
+# ============================================================================
+# NOTAS IMPORTANTES
+# ============================================================================
+
+notes: |
+  - Permissões marcadas como "default: true" são dadas automaticamente a todos os jogadores
+  - Permissões marcadas como "default: false" precisam ser dadas manualmente
+  - A permissão "artixhg.cmd.admin" dá acesso a quase todos os comandos administrativos
+  - Kits podem ser comprados mesmo sem permissão se o jogador tiver coins suficientes
+  - Use permissões wildcard (*) com cuidado, pois dão acesso amplo
+  - Algumas permissões podem ter efeitos em cascata (ex: admin dá acesso a tudo)
+  - Verifique sempre os logs se uma permissão não estiver funcionando como esperado
+
+# ============================================================================
+# CHANGELOG
+# ============================================================================
+
+changelog:
+  - date: "2026-01-26"
+    version: "1.0"
+    changes:
+      - "Criação inicial do arquivo de permissões"
+      - "Documentação de todas as permissões do plugin"
+      - "Adição de exemplos de configuração"
+      - "Inclusão de permissão de map (artixhg.cmd.admin)"

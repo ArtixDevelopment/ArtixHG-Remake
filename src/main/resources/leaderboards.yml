@@ -1,0 +1,99 @@
+leaderboards:
+  # Configurações gerais dos leaderboards
+  update-interval: 300      # Intervalo padrão de atualização (segundos)
+  default-limit: 10         # Quantidade padrão de jogadores/clans exibidos
+  max-limit: 100            # Quantidade máxima permitida
+
+  # Tempo (em segundos) que cada modo fica visível antes de rotacionar
+  rotate-interval: 15
+
+  # Mensagem de rodapé comum (contador até trocar de modo)
+  # Placeholders:
+  # {seconds} - segundos restantes para trocar de modo
+  footer-format: "&b{seconds}s &7até atualizar para outro modo."
+
+  # Ordem dos modos a serem exibidos no holograma rotativo
+  modes:
+    - ranks
+    - kills
+    - wins
+    - clans
+
+  # Leaderboard de RANKS (usa RankLeaderboardManager + HologramManager)
+  ranks:
+    # Intervalo específico de atualização (se não definido, usa o geral)
+    update-interval: 300
+
+    hologram:
+      # Título do holograma
+      title: "&b&lTOP RANKS"
+
+      # Linha informando o modo atual
+      # Placeholders:
+      # {mode_name} - Nome amigável do modo (ex: Ranks)
+      mode-label: "&fModo: &b{mode_name}"
+
+      # Formato de cada linha do ranking
+      # Placeholders disponíveis:
+      # {position}          - Posição no ranking (1, 2, 3...)
+      # {player}            - Nome do jogador (sem cor)
+      # {player_colored}    - Nome do jogador com cor do rank
+      # {rank}              - Símbolo do rank (com cor do rank)
+      # {rank_name}         - Nome do rank (sem formatação)
+      # {rank_name_colored} - Nome do rank em negrito com cor do rank
+      # {kills}             - Kills do jogador
+      # {wins}              - Wins do jogador
+      format: "&7#{position} {player_colored} &7- {rank} {rank_name_colored}"
+
+      # Mensagem quando não há jogadores
+      empty: "&7Nenhum jogador encontrado"
+
+  # Leaderboard de KILLS (holograma próprio)
+  kills:
+    enabled: true
+    update-interval: 300
+
+    hologram:
+      title: "&b&lTOP KILLS"
+      mode-label: "&fModo: &bKills"
+      # Placeholders:
+      # {position}, {player}, {player_colored}, {kills}
+      format: "&7#{position} {player_colored} &7- &c{kills} KILLS"
+      empty: "&7Nenhum jogador com kills suficientes."
+
+  # Leaderboard de WINS (holograma próprio)
+  wins:
+    enabled: true
+    update-interval: 300
+
+    hologram:
+      title: "&b&lTOP WINS"
+      mode-label: "&fModo: &bWins"
+      # Placeholders:
+      # {position}, {player}, {player_colored}, {wins}
+      format: "&7#{position} {player_colored} &7- &a{wins} WINS"
+      empty: "&7Nenhum jogador com vitórias suficientes."
+
+  # Leaderboard de CLANS (apenas placeholders para integração com outro plugin)
+  clans:
+    enabled: true
+    update-interval: 300
+
+    hologram:
+      title: "&b&lTOP CLANS"
+      mode-label: "&fModo: &bClans"
+      # Placeholders pensados para serem preenchidos por outro plugin via PlaceholderAPI
+      # {position}      - Posição do clan
+      # {clan_name}     - Nome do clan
+      # {clan_members}  - Número de membros
+      # {clan_kills}    - Kills do clan
+      format: "&7#{position} &b{clan_name} &7- &a{clan_kills} KILLS &7/&e{clan_members} membros"
+      empty: "&7Nenhum clan encontrado."
+
+    # Placeholders genéricos para integração futura com sistema de clans
+    placeholders:
+      top-1-name: "{top_clan_1_name}"
+      top-1-members: "{top_clan_1_members}"
+      top-1-kills: "{top_clan_1_kills}"
+      top-2-name: "{top_clan_2_name}"
+      top-3-name: "{top_clan_3_name}"

@@ -30,6 +30,8 @@ public class Scoreboarding {
       String kit2 = KitAPI.getInstance().getKit2(player);
       int kills = StatsAPI.getInstance().getKills(player);
       String rank = Manager.getInstance().getSimbolRanking(player);
+      String rankName = Manager.getInstance().getRankName(player);
+      String rankWithPosition = Manager.getInstance().getRankWithPosition(player);
       String site = config.getString("settings.site", "loja.artixdevelopment.com");
       
       boolean isDuoKit = Main.getPlugin().duoKit();
@@ -45,7 +47,11 @@ public class Scoreboarding {
          .replace("{kit2}", kit2)
          .replace("{kit}", kit1)
          .replace("{kills}", String.valueOf(kills))
-         .replace("{rank}", rank)
+         .replace("{rank}", rankWithPosition) // Usa rank com posição por padrão
+         .replace("{rank_symbol}", rank)
+         .replace("{rank_name}", rankName)
+         .replace("{rank_position}", artix.artixhg.manager.GlobalRankingManager.getInstance().getFormattedPosition(player))
+         .replace("{rank_with_position}", rankWithPosition)
          .replace("{modo}", modo)
          .replace("{site}", site);
    }
@@ -59,7 +65,8 @@ public class Scoreboarding {
       }
 
       FileConfiguration config = Main.getPlugin().getConfig();
-      String title = ChatColor.translateAlternateColorCodes('&', config.getString("scoreboard.title", "&b&lHG A1"));
+      // Usa título animado se disponível, senão usa título estático
+      String title = ScoreboardTitleAnimation.getInstance().getCurrentTitle();
       List<String> lines = config.getStringList("scoreboard." + state + "." + type + ".lines");
 
       boolean isDuoKit = Main.getPlugin().duoKit();

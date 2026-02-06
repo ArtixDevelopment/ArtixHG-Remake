@@ -329,7 +329,7 @@ Este plugin é desenvolvido por Artix e está disponível para uso em servidores
 
 ## 🔄 Changelog
 
-### Versão 6.0 (Atual)
+### Versão 7.1 (Atual)
 
 #### ✨ Novas Funcionalidades
 
@@ -418,9 +418,6 @@ Este plugin é desenvolvido por Artix e está disponível para uso em servidores
 **Adicionadas:**
 - ✅ `mongodb-driver-sync` (versão 4.4.2) para suporte a MongoDB
 
-**Removidas:**
-- ❌ `citizens-main` (não era utilizada)
-
 #### 🐛 Bugs Corrigidos
 
 - ✅ Itens da hotbar não apareciam ou não funcionavam
@@ -430,7 +427,7 @@ Este plugin é desenvolvido por Artix e está disponível para uso em servidores
 - ✅ Métodos de ranking não funcionavam corretamente
 - ✅ Histórico de jogos não era salvo em databases
 
-### Versão 5.0
+### Versão 7.1
 - ✅ Sistema completo de Hunger Games
 - ✅ Múltiplas arenas
 - ✅ Sistema de kits avançado
@@ -442,4 +439,4 @@ Este plugin é desenvolvido por Artix e está disponível para uso em servidores
 
 ---
 
-**Desenvolvido com ❤️ por Artix Development**
+**Desenvolvido por faastyzin**
