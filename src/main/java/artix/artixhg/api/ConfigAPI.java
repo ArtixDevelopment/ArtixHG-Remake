@@ -27,6 +27,18 @@ public class ConfigAPI {
         loadConfig("arenas");
         loadConfig("history");
         loadConfig("leaderboards");
+        loadConfig("scoreboards");
+        loadConfig("hotbar");
+        loadConfig("menus");
+        loadConfig("npc");
+        loadConfig("lobby");
+        loadConfig("battlepass");
+        loadConfig("friends");
+        loadConfig("cosmetics");
+        loadConfig("reports");
+        loadConfig("clans");
+        loadConfig("tournaments");
+        loadConfig("weekly-roulette");
     }
 
     public void loadConfig(String name) {

@@ -1,6 +1,7 @@
 package artix.artixhg.cmds.allatorycmds;
 
 import java.util.Arrays;
+import artix.artixhg.api.MenusAPI;
 import artix.artixhg.api.StatsAPI;
 import artix.artixhg.principal.Main;
 import artix.artixhg.principal.StateEnum;
@@ -32,7 +33,9 @@ public class cmdStats implements CommandExecutor {
             Integer coins;
             String rank;
             if (args.length == 0) {
-               Inventory inventory = Bukkit.createInventory(player, 9, "Status");
+               String statsTitle = MenusAPI.getInstance().getTitle("stats");
+               int statsSize = MenusAPI.getInstance().getSize("stats");
+               Inventory inventory = Bukkit.createInventory(player, statsSize, statsTitle);
                kills = StatsAPI.getInstance().getKills(player);
                deaths = StatsAPI.getInstance().getDeaths(player);
                wins = StatsAPI.getInstance().getWins(player);
@@ -56,7 +59,9 @@ public class cmdStats implements CommandExecutor {
                   wins = StatsAPI.getInstance().getWins(target);
                   coins = StatsAPI.getInstance().getCoins(target);
                   rank = StatsAPI.getInstance().getRank(target);
-                  Inventory inventory = Bukkit.createInventory(player, 9, "Status");
+                  String statsTitle = MenusAPI.getInstance().getTitle("stats");
+                  int statsSize = MenusAPI.getInstance().getSize("stats");
+                  Inventory inventory = Bukkit.createInventory(player, statsSize, statsTitle);
                   ItemStack k = new ItemStack(Material.DIAMOND_SWORD);
                   ItemMeta km = k.getItemMeta();
                   km.setDisplayName("§b§lINFORMAÇÕES DE: §e" + player.getName());

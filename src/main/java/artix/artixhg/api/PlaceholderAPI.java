@@ -8,6 +8,8 @@ import org.bukkit.entity.Player;
 
 import java.text.DecimalFormat;
 
+// Placeholders estilo REMAKE: {elo}, {league}, {position} (equivalente a %artixhg_elo%, %artixhg_league%, %artixhg_position%)
+
 public class PlaceholderAPI {
     private static PlaceholderAPI instance = new PlaceholderAPI();
     private static final DecimalFormat df = new DecimalFormat("#.##");
@@ -79,19 +81,28 @@ public class PlaceholderAPI {
                 result = result.replace("{team_members}", "0");
             }
             
-            // Matchmaking placeholders
+            // Matchmaking placeholders + API (elo, league, position)
             try {
                 MatchmakingManager mmManager = MatchmakingManager.getInstance();
                 if (mmManager != null) {
                     result = result.replace("{mmr}", String.valueOf(mmManager.getMMR(player)));
+                    result = result.replace("{elo}", String.valueOf(mmManager.getMMR(player)));
                     result = result.replace("{skill_level}", mmManager.getSkillName(mmManager.getSkillLevel(player)));
+                    result = result.replace("{league}", mmManager.getLeague(player));
                 } else {
                     result = result.replace("{mmr}", "1000");
+                    result = result.replace("{elo}", "1000");
                     result = result.replace("{skill_level}", "Unranked");
+                    result = result.replace("{league}", "Unranked");
                 }
+                int pos = artix.artixhg.manager.GlobalRankingManager.getInstance().getPlayerPosition(player);
+                result = result.replace("{position}", pos > 0 ? String.valueOf(pos) : "0");
             } catch (Exception e) {
                 result = result.replace("{mmr}", "1000");
+                result = result.replace("{elo}", "1000");
                 result = result.replace("{skill_level}", "Unranked");
+                result = result.replace("{league}", "Unranked");
+                result = result.replace("{position}", "0");
             }
             
             // Achievement placeholders
@@ -117,6 +128,21 @@ public class PlaceholderAPI {
                 }
             } catch (Exception e) {
                 result = result.replace("{completed_challenges}", "0");
+            }
+            
+            // Battle pass placeholders
+            try {
+                artix.artixhg.manager.BattlePassManager bp = artix.artixhg.manager.BattlePassManager.getInstance();
+                if (bp != null && bp.isEnabled()) {
+                    result = result.replace("{battlepass_level}", String.valueOf(bp.getLevel(player)));
+                    result = result.replace("{battlepass_xp}", String.valueOf(bp.getXp(player)));
+                } else {
+                    result = result.replace("{battlepass_level}", "0");
+                    result = result.replace("{battlepass_xp}", "0");
+                }
+            } catch (Exception e) {
+                result = result.replace("{battlepass_level}", "0");
+                result = result.replace("{battlepass_xp}", "0");
             }
             
             // Daily reward placeholders

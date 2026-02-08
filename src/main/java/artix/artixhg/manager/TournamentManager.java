@@ -1,13 +1,19 @@
 package artix.artixhg.manager;
 
-import artix.artixhg.api.PlayerAPI;
-import artix.artixhg.api.StatsAPI;
+import artix.artixhg.api.ConfigAPI;
 import artix.artixhg.principal.Main;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 public class TournamentManager {
     private static TournamentManager instance = new TournamentManager();
@@ -76,6 +82,10 @@ public class TournamentManager {
             }
             rounds.get(round).add(match);
         }
+
+        public Map<Integer, List<Match>> getRounds() {
+            return new HashMap<>(rounds);
+        }
     }
     
     public static class Match {
@@ -101,7 +111,7 @@ public class TournamentManager {
         }
         
         public boolean hasPlayer(UUID uuid) {
-            return player1.equals(uuid) || player2.equals(uuid);
+            return player1 != null && player1.equals(uuid) || (player2 != null && player2.equals(uuid));
         }
     }
     
@@ -119,10 +129,56 @@ public class TournamentManager {
         COMPLETED
     }
     
+    private FileConfiguration getConfig() {
+        FileConfiguration c = ConfigAPI.getInstance().getConfig("tournaments");
+        if (c == null) {
+            ConfigAPI.getInstance().loadConfig("tournaments");
+            c = ConfigAPI.getInstance().getConfig("tournaments");
+        }
+        return c;
+    }
+
+    public void load() {
+        tournaments.clear();
+        FileConfiguration config = getConfig();
+        if (config == null || !config.contains("tournaments")) return;
+        for (String id : config.getConfigurationSection("tournaments").getKeys(false)) {
+            String path = "tournaments." + id;
+            String name = config.getString(path + ".name", id);
+            long startTime = config.getLong(path + ".startTime", 0);
+            long regEnd = config.getLong(path + ".registrationEndTime", 0);
+            int max = config.getInt(path + ".maxParticipants", 16);
+            List<UUID> participants = new ArrayList<>();
+            for (String s : config.getStringList(path + ".participants")) {
+                try {
+                    participants.add(UUID.fromString(s));
+                } catch (Exception ignored) { }
+            }
+            Tournament t = new Tournament(id, name, startTime, regEnd, max, new HashMap<>());
+            for (UUID u : participants) t.addParticipant(u);
+            tournaments.put(id, t);
+        }
+    }
+
+    private void saveTournament(Tournament t) {
+        FileConfiguration config = getConfig();
+        if (config == null) return;
+        String path = "tournaments." + t.getId();
+        config.set(path + ".name", t.getName());
+        config.set(path + ".startTime", t.getStartTime());
+        config.set(path + ".registrationEndTime", t.getRegistrationEndTime());
+        config.set(path + ".maxParticipants", t.getMaxParticipants());
+        List<String> list = new ArrayList<>();
+        for (UUID u : t.getParticipants()) list.add(u.toString());
+        config.set(path + ".participants", list);
+        ConfigAPI.getInstance().save("tournaments", config);
+    }
+
     public void createTournament(String id, String name, long startTime, long registrationEndTime, 
                                 int maxParticipants, Map<String, Object> rewards) {
-        Tournament tournament = new Tournament(id, name, startTime, registrationEndTime, maxParticipants, rewards);
+        Tournament tournament = new Tournament(id, name, startTime, registrationEndTime, maxParticipants, rewards != null ? rewards : new HashMap<>());
         tournaments.put(id, tournament);
+        saveTournament(tournament);
     }
     
     public boolean registerPlayer(Player player, String tournamentId) {
@@ -140,6 +196,7 @@ public class TournamentManager {
         }
         
         if (tournament.addParticipant(player.getUniqueId())) {
+            saveTournament(tournament);
             String message = Main.getPlugin().getConfig().getString("tournaments.registered", 
                 "&aVocê se inscreveu no torneio &e{tournament}&a!");
             message = message.replace("{tournament}", tournament.getName());
@@ -150,21 +207,23 @@ public class TournamentManager {
         return false;
     }
     
-    public void startTournament(String tournamentId) {
+    public boolean startTournament(String tournamentId) {
         Tournament tournament = tournaments.get(tournamentId);
-        if (tournament == null) {
-            return;
-        }
-        
+        if (tournament == null) return false;
+        if (tournament.getStatus() != TournamentStatus.REGISTRATION) return false;
+        if (tournament.getParticipants().size() < 2) return false;
+
         tournament.setStatus(TournamentStatus.STARTING);
         generateBracket(tournament);
         tournament.setStatus(TournamentStatus.IN_PROGRESS);
         activeTournament = tournament;
-        
+
+        artix.artixhg.integration.DiscordIntegration.getInstance().onTournamentStart(tournament.getName(), tournament.getParticipants().size());
         String message = Main.getPlugin().getConfig().getString("tournaments.started", 
             "&a&lTORNEIO INICIADO: &e{tournament}");
         message = message.replace("{tournament}", tournament.getName());
         Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', message));
+        return true;
     }
     
     private void generateBracket(Tournament tournament) {
@@ -178,12 +237,13 @@ public class TournamentManager {
             if (i + 1 < participants.size()) {
                 currentRound.add(new Match(participants.get(i), participants.get(i + 1)));
             } else {
-                // Bye
                 currentRound.add(new Match(participants.get(i), null));
             }
         }
         
-        tournament.addMatch(round, currentRound.get(0));
+        for (Match m : currentRound) {
+            tournament.addMatch(round, m);
+        }
     }
     
     public void onPlayerWin(Player winner, Player loser) {
@@ -191,8 +251,6 @@ public class TournamentManager {
             return;
         }
         
-        // Find match and update
-        // This is simplified - you'd need to track active matches
         checkTournamentProgress();
     }
     
@@ -201,8 +259,6 @@ public class TournamentManager {
             return;
         }
         
-        // Check if tournament is complete
-        // Award rewards to winner
     }
     
     public Tournament getActiveTournament() {
@@ -211,6 +267,10 @@ public class TournamentManager {
     
     public Tournament getTournament(String id) {
         return tournaments.get(id);
+    }
+
+    public Collection<Tournament> getAllTournaments() {
+        return new ArrayList<>(tournaments.values());
     }
 }
 

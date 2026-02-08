@@ -5,6 +5,7 @@ import artix.artixhg.api.BarAPI;
 import artix.artixhg.api.KitAPI;
 import artix.artixhg.api.PlayerAPI;
 import artix.artixhg.api.StatsAPI;
+import artix.artixhg.events.ArtixHGPlayerKillEvent;
 import artix.artixhg.manager.FeastManager;
 import artix.artixhg.manager.Manager;
 import artix.artixhg.principal.Main;
@@ -162,6 +163,11 @@ public class GameListeners implements Listener {
             
             Manager.getInstance().giveKillReward(k);
             Manager.getInstance().updateRank(k);
+            Bukkit.getPluginManager().callEvent(new ArtixHGPlayerKillEvent(k, p));
+            if (artix.artixhg.manager.ActionLogManager.getInstance().isEnabled()) {
+               artix.artixhg.manager.ActionLogManager.getInstance().logKill(k, p);
+               artix.artixhg.manager.ActionLogManager.getInstance().logDeath(p, "killed by " + k.getName());
+            }
             Bukkit.getWorld("world").strikeLightningEffect(k.getLocation());
             String kit2 = "";
             if (!Main.getPlugin().duoKit()) {
@@ -474,12 +480,13 @@ public class GameListeners implements Listener {
       }
       
       String displayName = item.getItemMeta().getDisplayName();
-      
-      if (Main.state == StateEnum.STARTING) {
-         if (item.getType() == Material.CHEST && displayName.equals("§aSelecionar kit")) {
+      String action = artix.artixhg.manager.HotbarManager.getInstance().getActionForDisplayName(Main.state, displayName);
+
+      if (Main.state == StateEnum.STARTING && action != null) {
+         if ("open_kit1".equals(action)) {
             e.setCancelled(true);
             org.bukkit.Bukkit.dispatchCommand(p, "kit");
-         } else if (item.getType() == Material.ENDER_CHEST && displayName.equals("§aSelecionar Kit 2")) {
+         } else if ("open_kit2".equals(action)) {
             e.setCancelled(true);
             if (Main.getPlugin().duoKit() && Main.getPlugin().kit2) {
                org.bukkit.Bukkit.dispatchCommand(p, "kit2");

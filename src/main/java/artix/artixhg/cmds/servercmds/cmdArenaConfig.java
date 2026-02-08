@@ -25,7 +25,8 @@ public class cmdArenaConfig implements CommandExecutor {
         if (args.length < 2) {
             player.sendMessage("§cUtilize:");
             player.sendMessage("§c/arena create <nome> <display> <mundo> <max> <min> <borda> <minborda>");
-            player.sendMessage("§c/arena setspawn <nome>");
+            player.sendMessage("§c/arena setspawn <nome> [número] §7- Número = índice do spawn (0, 1, 2...)");
+            player.sendMessage("§c/arena removespawn <nome> <número>");
             player.sendMessage("§c/arena setlobby <nome>");
             player.sendMessage("§c/arena addchest <nome>");
             player.sendMessage("§c/arena list");
@@ -60,10 +61,44 @@ public class cmdArenaConfig implements CommandExecutor {
                 player.sendMessage("§cArena '" + arenaName + "' não encontrada!");
                 return true;
             }
-            
-            arena.addSpawn(player.getLocation());
-            ArenaManager.getInstance().saveArenas();
-            player.sendMessage("§aSpawn adicionado à arena '" + arenaName + "'!");
+            if (args.length >= 3) {
+                try {
+                    int index = Integer.parseInt(args[2]);
+                    if (index < 0) {
+                        player.sendMessage("§cO número do spawn deve ser >= 0.");
+                        return true;
+                    }
+                    arena.setSpawnAt(index, player.getLocation().clone());
+                    ArenaManager.getInstance().saveArenas();
+                    player.sendMessage("§aSpawn §f#" + index + " §adefinido na arena '" + arenaName + "'! (Total: " + arena.getSpawns().size() + " spawns)");
+                } catch (NumberFormatException e) {
+                    player.sendMessage("§cNúmero inválido. Use: /arena setspawn <nome> <número>");
+                }
+            } else {
+                arena.addSpawn(player.getLocation().clone());
+                ArenaManager.getInstance().saveArenas();
+                player.sendMessage("§aSpawn adicionado à arena '" + arenaName + "'! (Total: " + arena.getSpawns().size() + " spawns)");
+            }
+            return true;
+        }
+        if (subCommand.equals("removespawn")) {
+            if (args.length < 3) {
+                player.sendMessage("§cUse: /arena removespawn <nome> <número>");
+                return true;
+            }
+            ArenaManager.Arena arena = ArenaManager.getInstance().getArena(arenaName);
+            if (arena == null) {
+                player.sendMessage("§cArena '" + arenaName + "' não encontrada!");
+                return true;
+            }
+            try {
+                int index = Integer.parseInt(args[2]);
+                arena.removeSpawnAt(index);
+                ArenaManager.getInstance().saveArenas();
+                player.sendMessage("§aSpawn §f#" + index + " §aremovido da arena '" + arenaName + "'.");
+            } catch (NumberFormatException e) {
+                player.sendMessage("§cNúmero inválido.");
+            }
             return true;
         }
         

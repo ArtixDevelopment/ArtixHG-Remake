@@ -1,0 +1,18 @@
+# Cosméticos: partículas ao redor do jogador
+particles:
+  enabled: true
+  interval-ticks: 40
+  available:
+    - FLAME
+    - HAPPY_VILLAGER
+    - HEART
+    - EXPLOSION_NORMAL
+    - CRIT
+    - ENCHANTMENT_TABLE
+    - CLOUD
+    - LAVA_POP
+    - SMOKE
+    - FIREWORKS_SPARK
+
+# Dados por jogador (gerado automaticamente)
+players: {}

@@ -2,3 +2,4 @@ author: Faastyzin
 name: ArtixHG
 main: artix.artixhg.principal.Main
 version: 7.1
+softdepend: [PlaceholderAPI]

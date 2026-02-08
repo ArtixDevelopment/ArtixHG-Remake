@@ -1,0 +1,37 @@
+# Battle pass / temporada simples
+# Jogadores ganham XP por partida; níveis dão recompensas (comandos ou mensagem).
+
+enabled: false
+
+# XP ganho por partida
+xp:
+  participation: 10   # por ter participado
+  per-kill: 5         # por cada kill
+  win: 50             # por vencer
+
+# Limites de XP por nível: nível 1 = 0+, nível 2 = 100+, nível 3 = 250+, etc.
+levels:
+  - 0
+  - 100
+  - 250
+  - 500
+  - 1000
+  - 2000
+  - 3500
+  - 5000
+  - 7500
+  - 10000
+
+# Recompensas por nível (opcional)
+rewards:
+  level-1:
+    message: '&aVocê alcançou o nível 1 do Battle Pass!'
+  level-2:
+    message: '&aNível 2! &e+50 coins'
+    commands:
+      - 'coins give %player% 50'
+  level-3:
+    message: '&aNível 3 do Battle Pass!'
+
+# Dados dos jogadores (gerado automaticamente)
+players: {}

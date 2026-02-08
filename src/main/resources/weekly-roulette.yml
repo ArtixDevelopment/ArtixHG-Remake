@@ -1,0 +1,8 @@
+# Roleta semanal: um giro por semana por jogador
+# Formato das recompensas na lista:
+#   coins:MIN-MAX  (ex: coins:50-200)
+#   crate:ID       (ex: crate:common)
+rewards:
+  - 'coins:50-150'
+  - 'coins:100-250'
+  - 'crate:common'

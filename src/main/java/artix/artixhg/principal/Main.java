@@ -172,6 +172,10 @@ public class Main extends JavaPlugin {
             
             ConfigAPI.getInstance().setup();
             MessagesAPI.getInstance().setup();
+
+            if (artix.artixhg.manager.LobbyManager.getInstance().isEnabled()) {
+                state = StateEnum.LOBBY;
+            }
             
             // Inicializa animação do título do scoreboard
             artix.artixhg.scoreboard.ScoreboardTitleAnimation.getInstance().loadFromConfig();
@@ -210,10 +214,30 @@ public class Main extends JavaPlugin {
             artix.artixhg.integration.DiscordIntegration.getInstance().initialize();
             artix.artixhg.manager.RankLeaderboardManager.getInstance().initialize();
             artix.artixhg.manager.GlobalRankingManager.getInstance().initialize();
+            artix.artixhg.manager.CosmeticManager.getInstance().load();
+            artix.artixhg.manager.CosmeticManager.getInstance().startParticleTask();
+            artix.artixhg.manager.ReportManager.getInstance().load();
+            artix.artixhg.manager.ClanManager.getInstance().load();
+            artix.artixhg.manager.TournamentManager.getInstance().load();
+            artix.artixhg.manager.WeeklyRouletteManager.getInstance().load();
+            artix.artixhg.manager.ActionLogManager.getInstance().setEnabled(getConfig().getBoolean("action-log.enabled", false));
             
-            Manager.getInstance().startingTime();
+            if (!artix.artixhg.manager.LobbyManager.getInstance().isEnabled()) {
+                Manager.getInstance().startingTime();
+            }
             registerCmds();
             registerEvents();
+            if (artix.artixhg.manager.NpcManager.getInstance().isEnabled()) {
+                artix.artixhg.integration.CitizensNpcIntegration.init(this);
+            }
+            if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+                try {
+                    new artix.artixhg.integration.PlaceholderAPIExpansion(this).register();
+                    getLogger().info("PlaceholderAPI expansion registered (%artixhg_elo%, %artixhg_kit%, etc.)");
+                } catch (Throwable t) {
+                    getLogger().warning("Could not register PlaceholderAPI expansion: " + t.getMessage());
+                }
+            }
             Manager.getInstance().initialiseRecipes();
             Manager.getInstance().initialiseAutobroadcast();
             artix.artixhg.listeners.WorldListener.startWorldTimeTask();
@@ -263,6 +287,7 @@ public class Main extends JavaPlugin {
         }
         
         artix.artixhg.manager.GlobalRankingManager.getInstance().shutdown();
+        artix.artixhg.manager.CosmeticManager.getInstance().stopParticleTask();
     }
 
     private void printStartupMessage() {
@@ -517,5 +542,6 @@ public class Main extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.WorldListener(), this);
         Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.MobSpawnListener(), this);
         Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.EventListeners(), this);
+        Bukkit.getPluginManager().registerEvents(new artix.artixhg.listeners.ModeQueueListener(), this);
     }
 }

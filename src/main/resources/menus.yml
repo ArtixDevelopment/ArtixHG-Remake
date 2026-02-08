@@ -1,0 +1,22 @@
+# Títulos e tamanho dos menus (inventários GUI)
+# size: 9, 18, 27, 36, 45, 54 (linhas * 9)
+
+kit_selector_1:
+  title: "Kit primário [1]"
+  size: 54
+
+kit_selector_2:
+  title: "Kit primário [2]"
+  size: 54
+
+kit_selector_secondary:
+  title: "Kit secundário [1]"
+  size: 54
+
+kit_selector_secondary_2:
+  title: "Kit secundário [2]"
+  size: 54
+
+stats:
+  title: "&cStatus"
+  size: 9

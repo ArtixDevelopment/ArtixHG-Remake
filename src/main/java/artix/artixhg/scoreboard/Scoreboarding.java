@@ -1,5 +1,6 @@
 package artix.artixhg.scoreboard;
 
+import artix.artixhg.api.ConfigAPI;
 import artix.artixhg.api.KitAPI;
 import artix.artixhg.api.ScoreboardAPI;
 import artix.artixhg.api.StatsAPI;
@@ -64,10 +65,10 @@ public class Scoreboarding {
          return;
       }
 
-      FileConfiguration config = Main.getPlugin().getConfig();
-      // Usa título animado se disponível, senão usa título estático
+      FileConfiguration config = ConfigAPI.getInstance().getConfig("scoreboards");
       String title = ScoreboardTitleAnimation.getInstance().getCurrentTitle();
-      List<String> lines = config.getStringList("scoreboard." + state + "." + type + ".lines");
+      List<String> lines = config.getStringList(state + "." + type + ".lines");
+      if (lines == null) lines = new java.util.ArrayList<>();
 
       boolean isDuoKit = Main.getPlugin().duoKit();
       boolean isKit2Enabled = Main.getPlugin().kit2;
@@ -97,7 +98,13 @@ public class Scoreboarding {
    public void setScoreboard(Player player) {
       if (player == null) return;
 
-      if (Main.state == StateEnum.STARTING) {
+      if (Main.state == StateEnum.LOBBY) {
+         if (player.hasPermission("artixhg.cmd.admin")) {
+            buildScoreboard(player, "lobby", "admin");
+         } else {
+            buildScoreboard(player, "lobby", "player");
+         }
+      } else if (Main.state == StateEnum.STARTING) {
          if (player.hasPermission("artixhg.cmd.admin")) {
             buildScoreboard(player, "starting", "admin");
          } else {

@@ -172,11 +172,24 @@ public class SpectatorListeners implements Listener {
    @EventHandler
    public void onChat(AsyncPlayerChatEvent e) {
       Player player = e.getPlayer();
-      if (PlayerAPI.getInstance().hasEspectator(player)) {
-         e.setCancelled(true);
-         player.sendMessage("§cEspectadores não podem falar!");
+      if (!PlayerAPI.getInstance().hasEspectator(player)) return;
+      // Chat de espectadores: só espectadores e admins veem a mensagem
+      e.setCancelled(true);
+      String format = org.bukkit.ChatColor.translateAlternateColorCodes('&',
+         artix.artixhg.principal.Main.getPlugin().getConfig().getString("chat.spectator-format", "&8[ESPEC] &7{player}&7: &f{message}"));
+      String msg = format.replace("{player}", player.getDisplayName()).replace("{message}", e.getMessage());
+      java.util.Set<Player> recipients = new java.util.HashSet<>();
+      for (Player p : Bukkit.getOnlinePlayers()) {
+         if (p != null && (PlayerAPI.getInstance().hasEspectator(p) || PlayerAPI.getInstance().hasAdmin(p))) {
+            recipients.add(p);
+         }
       }
-
+      String finalMsg = msg;
+      Bukkit.getScheduler().runTask(artix.artixhg.principal.Main.getPlugin(), () -> {
+         for (Player p : recipients) {
+            if (p != null && p.isOnline()) p.sendMessage(finalMsg);
+         }
+      });
    }
 
    @EventHandler

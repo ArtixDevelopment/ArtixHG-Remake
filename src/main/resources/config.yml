@@ -4,13 +4,9 @@
 # ██║  ██║██║   ██║██║███╗██║██║     ██╔══╝  ╚════██║╚════██║    ██╔══██║██║   ██║
 # ██████╔╝╚██████╔╝╚███╔███╔╝███████╗███████╗███████║███████║    ██║  ██║╚██████╔╝
 # ╚═════╝  ╚═════╝  ╚══╝╚══╝ ╚══════╝╚══════╝╚══════╝╚══════╝    ╚═╝  ╚═╝ ╚═════╝
-# ArtixHG Remaped fromDowlessHG by Faastyzin -ArtixDevelopment
+# ArtixHG Remake from DowlessHG by Faastyzin - ArtixDevelopment
+# Projeto Open-Source, deixe uma "star" em nosso projeto para nos ajudar! :)
 # https://github.com/ArtixDevelopment
-# https://discord.gg/artixdevelopment
-# https://www.artixdevelopment.com
-# https://www.artixdevelopment.com/dowlesshg
-# https://www.artixdevelopment.com/dowlesshg/
-# https://www.artixdevelopment.com/dowlesshg/
 
 settings:
   prefix: '&bArtixHG'
@@ -26,6 +22,16 @@ settings:
   event-enabled: false # true = Eventos habilitados, false = Eventos desabilitados
   buycraft-enabled: false # true = Buycraft habilitado, false = Buycraft desabilitado
   maintenance: false # true = Manutenção habilitada, false = Manutenção desabilitada
+
+action-log:
+  enabled: false # true = grava kill/win/death em actions.log (análise e anti-cheat)
+
+game-modes:
+  min-players-per-mode: 2 # Mínimo na fila para /hgadmin start mode <modo>
+
+discord:
+  enabled: false
+  webhook-url: '' # URL do webhook para anúncios (vitória, partida iniciada, torneio)
 
 license: 'GF170-PMLFEZJPQ-04369ZJP' # Key de licença do plugin
 
@@ -65,9 +71,12 @@ chat:
     - '/spawn'
     - '/home'
     - '/warp'
+  # Formato do chat de espectadores (só espectadores e admins veem)
+  spectator-format: '&8[ESPEC] &7{player}&7: &f{message}'
   # Placeholders disponíveis:
   # {rank} ou {rank_symbol} - Símbolo do rank do jogador
   # {rank_name} - Nome do rank do jogador
+  # {title} ou {cosmetic_title} - Título cosmético (/hg cosmetic title)
   # {player} - Nome do jogador
   # {displayname} - Display name do jogador
   # {message} - Mensagem do jogador
@@ -391,117 +400,6 @@ bounties:
       amount: 300
       message: '&c&lRECOMPENSA AUTOMÁTICA! &e{player} &etem uma sequência de &c{streak} kills &ee ganhou &a{amount} coins &ena cabeça!'
 
-scoreboard:
-  # Título estático (usado se frames não estiverem configurados)
-  title:
-    interval: 10  # Muda o frame a cada 1 segundo (20 ticks)
-    frames:
-      - '&b&lHG A1'
-      - '&a&lHG A1'
-      - '&e&lHG A1'
-      - '&c&lHG A1'
-  starting:
-    admin:
-      lines:
-        - ''
-        - '&fInicia em: &a{time}'
-        - '&fJogadores: &7{players}'
-        - ''
-        - '&cMODO VANISH &7({admins})'
-        - ''
-        - '&fRank: &a{rank}'
-        - ''
-        - '{site}'
-    player:
-      lines:
-        - ''
-        - '&fInicia em: &a{time}'
-        - '&fJogadores: &7{players}'
-        - ''
-        - '&fKit 1: &b{kit1}'
-        - '&fKit 2: &b{kit2}'
-        - ''
-        - '&fRank: &a{rank}'
-        - '&fModo: &b{modo}'
-        - ''
-        - '{site}'
-  invincibility:
-    admin:
-      lines:
-        - ''
-        - '&fInvencível por &7{time}'
-        - '&fJogadores: &7{players}'
-        - ''
-        - '&cMODO VANISH &7({admins})'
-        - ''
-        - '&fRank: &a{rank}'
-        - ''
-        - '{site}'
-    player:
-      lines:
-        - ''
-        - '&fInvencível por: &7{time}'
-        - '&fJogadores: &7{players}'
-        - ''
-        - '&fKit 1: &b{kit1}'
-        - '&fKit 2: &b{kit2}'
-        - ''
-        - '&fRank: &a{rank}'
-        - '&fModo: &b{modo}'
-        - ''
-        - '{site}'
-  game:
-    admin:
-      lines:
-        - ''
-        - '&fTempo: &7{time}'
-        - '&fJogadores: &7{players}'
-        - ''
-        - '&cMODO VANISH &7({admins})'
-        - ''
-        - '{site}'
-    player:
-      lines:
-        - ''
-        - '&fTempo: &7{time}'
-        - '&fJogadores: &7{players}'
-        - ''
-        - '&fKit 1: &b{kit1}'
-        - '&fKit 2: &b{kit2}'
-        - '&fKills: &a{kills}'
-        - ''
-        - '&fRank: &a{rank}'
-        - '&fModo: &b{modo}'
-        - ''
-        - '{site}'
-  end:
-    admin:
-      lines:
-        - ''
-        - '&fTempo: &7{time}'
-        - '&fJogadores: &7{players}'
-        - ''
-        - '&fKit 1: &b{kit1}'
-        - '&fKit 2: &b{kit2}'
-        - '&fKills: &a{kills}'
-        - ''
-        - '&fRank: &a{rank}'
-        - '&fModo: &b{modo}'
-        - ''
-        - '{site}'
-    player:
-      lines:
-        - '&fTempo: &7{time}'
-        - '&fJogadores: &7{players}'
-        - ''
-        - '&fKit 1: &b{kit1}'
-        - '&fKit 2: &b{kit2}'
-        - '&fKills: &a{kills}'
-        - ''
-        - '&fRank: &a{rank}'
-        - '&fModo: &b{modo}'
-        - ''
-        - '{site}'
 # Sistema de Classificação de Ranks (Leaderboard)
 rank-leaderboard:
   # Intervalo de atualização automática (em segundos)

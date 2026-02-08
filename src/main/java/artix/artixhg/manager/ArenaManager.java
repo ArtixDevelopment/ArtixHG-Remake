@@ -70,6 +70,20 @@ public class ArenaManager {
                     arena.setChests(chests);
                 }
                 
+                if (config.contains("arenas." + name + ".final-schematic")) {
+                    arena.setFinalSchematic(config.getString("arenas." + name + ".final-schematic"));
+                }
+                if (config.contains("arenas." + name + ".final-arena")) {
+                    String fw = config.getString("arenas." + name + ".final-arena.world", "world");
+                    double fx = config.getDouble("arenas." + name + ".final-arena.x", 0);
+                    double fy = config.getDouble("arenas." + name + ".final-arena.y", 80);
+                    double fz = config.getDouble("arenas." + name + ".final-arena.z", 0);
+                    org.bukkit.World fWorld = org.bukkit.Bukkit.getWorld(fw);
+                    if (fWorld != null) {
+                        arena.setFinalArenaLocation(new Location(fWorld, fx, fy, fz));
+                    }
+                }
+                
                 arenas.put(name, arena);
             }
         }
@@ -126,6 +140,16 @@ public class ArenaManager {
                     i++;
                 }
             }
+            if (arena.getFinalSchematic() != null && !arena.getFinalSchematic().isEmpty()) {
+                config.set("arenas." + name + ".final-schematic", arena.getFinalSchematic());
+            }
+            if (arena.getFinalArenaLocation() != null && arena.getFinalArenaLocation().getWorld() != null) {
+                Location fl = arena.getFinalArenaLocation();
+                config.set("arenas." + name + ".final-arena.world", fl.getWorld().getName());
+                config.set("arenas." + name + ".final-arena.x", fl.getX());
+                config.set("arenas." + name + ".final-arena.y", fl.getY());
+                config.set("arenas." + name + ".final-arena.z", fl.getZ());
+            }
         }
         
         ConfigAPI.getInstance().save("arenas", config);
@@ -178,6 +202,9 @@ public class ArenaManager {
         private Location lobby;
         private List<Location> spawns = new ArrayList<>();
         private List<Location> chests = new ArrayList<>();
+        /** Schematic da arena final (ex.: arenagrande.schematic). Se null, usa config global final-arena. */
+        private String finalSchematic;
+        private Location finalArenaLocation;
         
         public Arena(String name) {
             this.name = name;
@@ -202,9 +229,23 @@ public class ArenaManager {
         public List<Location> getSpawns() { return spawns; }
         public void setSpawns(List<Location> spawns) { this.spawns = spawns; }
         public void addSpawn(Location spawn) { this.spawns.add(spawn); }
+        /** Define o spawn no índice (0-based). Expande a lista se necessário. */
+        public void setSpawnAt(int index, Location spawn) {
+            if (spawn == null) return;
+            while (this.spawns.size() <= index) this.spawns.add(this.spawns.isEmpty() ? spawn : this.spawns.get(this.spawns.size() - 1));
+            this.spawns.set(index, spawn);
+        }
+        /** Remove spawn no índice. */
+        public void removeSpawnAt(int index) {
+            if (index >= 0 && index < this.spawns.size()) this.spawns.remove(index);
+        }
         public List<Location> getChests() { return chests; }
         public void setChests(List<Location> chests) { this.chests = chests; }
         public void addChest(Location chest) { this.chests.add(chest); }
+        public String getFinalSchematic() { return finalSchematic; }
+        public void setFinalSchematic(String finalSchematic) { this.finalSchematic = finalSchematic; }
+        public Location getFinalArenaLocation() { return finalArenaLocation; }
+        public void setFinalArenaLocation(Location finalArenaLocation) { this.finalArenaLocation = finalArenaLocation; }
     }
 }
 

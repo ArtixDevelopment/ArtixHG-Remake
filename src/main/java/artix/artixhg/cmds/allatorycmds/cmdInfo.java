@@ -17,6 +17,15 @@ public class cmdInfo implements CommandExecutor {
       } else {
          Player player = (Player)sender;
          if (label.equalsIgnoreCase("info")) {
+            if (Main.state == StateEnum.LOBBY) {
+               player.sendMessage("");
+               player.sendMessage("§b§lINFORMAÇÕES");
+               player.sendMessage("");
+               player.sendMessage("  §fEstágio §eLobby");
+               player.sendMessage("  §fUse §b/hg list §fpara ver salas e §b/hg join <sala> §fpara entrar.");
+               player.sendMessage("");
+               return true;
+            }
             if (Main.state == StateEnum.STARTING) {
                player.sendMessage("");
                player.sendMessage("§b§lINFORMAÇÕES");

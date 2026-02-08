@@ -146,5 +146,21 @@ public class MatchmakingManager {
             default: return "Unranked";
         }
     }
+
+    /** Retorna o nome da liga do jogador em português (para placeholders e API). */
+    public String getLeague(Player player) {
+        if (player == null) return "Unranked";
+        int level = getSkillLevel(player);
+        switch (level) {
+            case 1: return "Bronze";
+            case 2: return "Prata";
+            case 3: return "Ouro";
+            case 4: return "Platina";
+            case 5: return "Diamante";
+            case 6: return "Mestre";
+            case 7: return "Grão-Mestre";
+            default: return "Unranked";
+        }
+    }
 }
 

@@ -1,5 +1,6 @@
 package artix.artixhg.scoreboard;
 
+import artix.artixhg.api.ConfigAPI;
 import artix.artixhg.principal.Main;
 import org.bukkit.ChatColor;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -25,35 +26,29 @@ public class ScoreboardTitleAnimation {
     }
 
     public void loadFromConfig() {
-        FileConfiguration config = Main.getPlugin().getConfig();
+        FileConfiguration config = ConfigAPI.getInstance().getConfig("scoreboards");
         
-        // Verifica se há frames configurados
-        if (config.contains("scoreboard.title.frames") && config.isList("scoreboard.title.frames")) {
-            List<String> configFrames = config.getStringList("scoreboard.title.frames");
+        if (config.contains("title.frames") && config.isList("title.frames")) {
+            List<String> configFrames = config.getStringList("title.frames");
             frames.clear();
             
             for (String frame : configFrames) {
                 frames.add(ChatColor.translateAlternateColorCodes('&', frame));
             }
             
-            // Carrega intervalo de animação (em ticks)
-            animationInterval = config.getInt("scoreboard.title.interval", 20);
+            animationInterval = config.getInt("title.interval", 20);
             if (animationInterval < 1) {
-                animationInterval = 20; // Default: 1 segundo
+                animationInterval = 20;
             }
             
             enabled = frames.size() > 0;
             currentFrame = 0;
-            
-            // Para a task anterior se existir
             stopAnimation();
             
-            // Inicia a animação se houver frames
             if (enabled && frames.size() > 1) {
                 startAnimation();
             }
         } else {
-            // Se não há frames, desabilita animação
             enabled = false;
             stopAnimation();
         }
@@ -61,12 +56,10 @@ public class ScoreboardTitleAnimation {
 
     public String getCurrentTitle() {
         if (!enabled || frames.isEmpty()) {
-            // Se não há animação, retorna título estático do config
-            FileConfiguration config = Main.getPlugin().getConfig();
-            String staticTitle = config.getString("scoreboard.title", "&b&lHG A1");
+            FileConfiguration config = ConfigAPI.getInstance().getConfig("scoreboards");
+            String staticTitle = config.getString("title.static", "&b&lHG A1");
             return ChatColor.translateAlternateColorCodes('&', staticTitle);
         }
-        
         return frames.get(currentFrame);
     }
 

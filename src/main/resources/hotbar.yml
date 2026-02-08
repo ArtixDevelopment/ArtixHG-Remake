@@ -1,0 +1,44 @@
+# Itens da hotbar por estado de jogo
+# action: open_kit1, open_kit2, compass, spectator_menu (usado para identificar o clique)
+# message_key: chave em messages.yml (sobrescreve display_name se existir)
+# require_duo_kit: só exibe se duo-kit estiver ativo (starting)
+
+lobby:
+  items: []
+
+starting:
+  items:
+    - slot: 0
+      material: CHEST
+      display_name: "&aSelecionar kit"
+      action: open_kit1
+    - slot: 1
+      material: ENDER_CHEST
+      display_name: "&aSelecionar Kit 2"
+      action: open_kit2
+      require_duo_kit: true
+
+invincibility:
+  items:
+    - slot: 0
+      material: COMPASS
+      display_name: "&aBússola"
+      action: compass
+
+game:
+  items:
+    - slot: 0
+      material: COMPASS
+      display_name: "&aBússola"
+      action: compass
+
+end:
+  items: []
+
+spectator:
+  items:
+    - slot: 0
+      material: CHEST
+      display_name: "&aVer jogadores"
+      message_key: "spectator.players-menu"
+      action: spectator_menu

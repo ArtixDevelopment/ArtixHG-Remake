@@ -1,0 +1,37 @@
+# Lobby: hub onde jogadores escolhem salas (arenas) antes da partida
+# Quando enabled=true, o servidor inicia em estado LOBBY e os jogadores entram em salas com /hg join <arena>
+
+enabled: true
+
+# Spawn do lobby (onde jogadores aparecem ao conectar e ao sair da partida)
+spawn:
+  world: 'world'
+  x: 0.5
+  y: 100.0
+  z: 0.5
+  yaw: 0
+  pitch: 0
+
+# Segundos após o fim da partida para voltar ao lobby (0 = não volta automaticamente)
+return-after-end-seconds: 30
+
+# Salas disponíveis (ids das arenas). Lista vazia = todas as arenas configuradas
+# Exemplo: [ "arena1", "arena2" ]
+rooms: []
+
+# Votação de mapa: jogadores usam /hg vote <arena> no lobby
+vote-enabled: true
+# Arenas que podem ser votadas (vazio = todas as salas disponíveis)
+vote-arenas: []
+
+messages:
+  join-room: '&aVocê entrou na sala &b{arena}&a!'
+  leave-room: '&aVocê saiu da sala.'
+  room-full: '&cA sala está cheia! (Máx: {max})'
+  no-room: '&cSala não encontrada. Use /hg list para ver as salas.'
+  not-in-room: '&cVocê não está em nenhuma sala.'
+  use-npc: '&eClique em um NPC para ver as salas disponíveis!'
+  vote-success: '&aVocê votou no mapa &b{arena}&a!'
+  vote-invalid: '&cMapa inválido. Use /hg list para ver os mapas.'
+  vote-disabled: '&cA votação está desativada.'
+  vote-arena-unavailable: '&cEste mapa não está disponível para votação.'

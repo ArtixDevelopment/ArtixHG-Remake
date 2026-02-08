@@ -1,0 +1,142 @@
+# Configuração das scoreboards por estado de jogo
+# Placeholders: {time}, {players}, {admins}, {kit1}, {kit2}, {kills}, {rank}, {modo}, {site}
+
+# Título da scoreboard (animado ou estático)
+title:
+  static: '&b&lHG A1'
+  interval: 10
+  frames:
+    - '&b&lHG A1'
+    - '&a&lHG A1'
+    - '&e&lHG A1'
+    - '&c&lHG A1'
+# Scoreboard quando estado = LOBBY (hub para escolher salas)
+lobby:
+  admin:
+    lines:
+      - ''
+      - '&eEscolha um NPC para ver'
+      - '&eas salas &bdisponíveis!'
+      - ''
+      - '&cMODO VANISH &7({admins})'
+      - ''
+      - '&fRank: &a{rank}'
+      - '&fJogadores: &7{players}'
+      - ''
+      - '{site}'
+  player:
+    lines:
+      - ''
+      - '&eEscolha um NPC para ver'
+      - '&eas salas &bdisponíveis!'
+      - ''
+      - '&fRank: &a{rank}'
+      - '&fJogadores: &7{players}'
+      - ''
+      - '{site}'
+
+starting:
+  admin:
+    lines:
+      - ''
+      - '&fInicia em: &a{time}'
+      - '&fJogadores: &7{players}'
+      - ''
+      - '&cMODO VANISH &7({admins})'
+      - ''
+      - '&fRank: &a{rank}'
+      - ''
+      - '{site}'
+  player:
+    lines:
+      - ''
+      - '&fInicia em: &a{time}'
+      - '&fJogadores: &7{players}'
+      - ''
+      - '&fKit 1: &b{kit1}'
+      - '&fKit 2: &b{kit2}'
+      - ''
+      - '&fRank: &a{rank}'
+      - '&fModo: &b{modo}'
+      - ''
+      - '{site}'
+
+invincibility:
+  admin:
+    lines:
+      - ''
+      - '&fInvencível por &7{time}'
+      - '&fJogadores: &7{players}'
+      - ''
+      - '&cMODO VANISH &7({admins})'
+      - ''
+      - '&fRank: &a{rank}'
+      - ''
+      - '{site}'
+  player:
+    lines:
+      - ''
+      - '&fInvencível por: &7{time}'
+      - '&fJogadores: &7{players}'
+      - ''
+      - '&fKit 1: &b{kit1}'
+      - '&fKit 2: &b{kit2}'
+      - ''
+      - '&fRank: &a{rank}'
+      - '&fModo: &b{modo}'
+      - ''
+      - '{site}'
+
+game:
+  admin:
+    lines:
+      - ''
+      - '&fTempo: &7{time}'
+      - '&fJogadores: &7{players}'
+      - ''
+      - '&cMODO VANISH &7({admins})'
+      - ''
+      - '{site}'
+  player:
+    lines:
+      - ''
+      - '&fTempo: &7{time}'
+      - '&fJogadores: &7{players}'
+      - ''
+      - '&fKit 1: &b{kit1}'
+      - '&fKit 2: &b{kit2}'
+      - '&fKills: &a{kills}'
+      - ''
+      - '&fRank: &a{rank}'
+      - '&fModo: &b{modo}'
+      - ''
+      - '{site}'
+
+end:
+  admin:
+    lines:
+      - ''
+      - '&fTempo: &7{time}'
+      - '&fJogadores: &7{players}'
+      - ''
+      - '&fKit 1: &b{kit1}'
+      - '&fKit 2: &b{kit2}'
+      - '&fKills: &a{kills}'
+      - ''
+      - '&fRank: &a{rank}'
+      - '&fModo: &b{modo}'
+      - ''
+      - '{site}'
+  player:
+    lines:
+      - '&fTempo: &7{time}'
+      - '&fJogadores: &7{players}'
+      - ''
+      - '&fKit 1: &b{kit1}'
+      - '&fKit 2: &b{kit2}'
+      - '&fKills: &a{kills}'
+      - ''
+      - '&fRank: &a{rank}'
+      - '&fModo: &b{modo}'
+      - ''
+      - '{site}'

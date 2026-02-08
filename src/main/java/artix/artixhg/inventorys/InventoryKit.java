@@ -2,6 +2,8 @@ package artix.artixhg.inventorys;
 
 import java.util.Arrays;
 import java.util.List;
+import artix.artixhg.api.MenusAPI;
+import artix.artixhg.manager.HotbarManager;
 import artix.artixhg.principal.Main;
 import artix.artixhg.principal.StateEnum;
 import artix.artixhg.utils.Permission;
@@ -26,7 +28,9 @@ public class InventoryKit implements Listener {
    }
 
    public void kitSelector1(Player p) {
-      Inventory inv = Bukkit.createInventory(p, 54, "Kit primário [1]");
+      String title = MenusAPI.getInstance().getTitle("kit_selector_1");
+      int size = MenusAPI.getInstance().getSize("kit_selector_1");
+      Inventory inv = Bukkit.createInventory(p, size, title);
       ItemStack a = new ItemStack(Material.getMaterial(102));
       ItemMeta am = a.getItemMeta();
       am.setDisplayName(" ");
@@ -107,7 +111,9 @@ public class InventoryKit implements Listener {
    }
 
    public void kitSelector1p2(Player p) {
-      Inventory inv = Bukkit.createInventory(p, 54, "Kit primário [2]");
+      String title = MenusAPI.getInstance().getTitle("kit_selector_2");
+      int size = MenusAPI.getInstance().getSize("kit_selector_2");
+      Inventory inv = Bukkit.createInventory(p, size, title);
       ItemStack a = new ItemStack(Material.getMaterial(102));
       ItemMeta am = a.getItemMeta();
       am.setDisplayName(" ");
@@ -207,7 +213,7 @@ public class InventoryKit implements Listener {
       if (e.getWhoClicked() instanceof Player) {
          Player p = (Player)e.getWhoClicked();
          ItemStack i = e.getCurrentItem();
-         if (i != null && e.getInventory().getTitle().equalsIgnoreCase("Kit primário [1]") && i.getTypeId() != 0) {
+         if (i != null && e.getInventory().getTitle().equals(MenusAPI.getInstance().getTitle("kit_selector_1")) && i.getTypeId() != 0) {
             e.setCancelled(true);
             if (!this.handle(p, i, "Achilles") && !this.handle(p, i, "Anchor") && !this.handle(p, i, "Fireman") && !this.handle(p, i, "Fisherman") && !this.handle(p, i, "Flash") && !this.handle(p, i, "Blink") && !this.handle(p, i, "Launcher") && !this.handle(p, i, "Grappler") && !this.handle(p, i, "Lumberjack") && !this.handle(p, i, "Endermage") && !this.handle(p, i, "Madman") && !this.handle(p, i, "Ninja") && !this.handle(p, i, "Phantom") && !this.handle(p, i, "Stomper") && !this.handle(p, i, "Deshfire") && !this.handle(p, i, "Sonic") && !this.handle(p, i, "Gladiator") && !this.handle(p, i, "Specialist") && !this.handle(p, i, "Snail") && !this.handle(p, i, "Poseidon") && !this.handle(p, i, "Tank") && !this.handle(p, i, "Thor") && !this.handle(p, i, "Hulk") && !this.handle(p, i, "Monk") && !this.handle(p, i, "Antitower") && !this.handle(p, i, "Boxer") && !this.handle(p, i, "Archer") && !this.handle(p, i, "Miner") && !this.handle(p, i, "Magma") && !this.handle(p, i, "Copycat") && !this.handle(p, i, "Forger") && !this.handle(p, i, "Cultivator") && !this.handle(p, i, "Reaper") && !this.handle(p, i, "Demoman") && !this.handle(p, i, "Scout") && !this.handle(p, i, "Grandpa")) {
                this.handle(p, i, "Surprise");
@@ -219,7 +225,7 @@ public class InventoryKit implements Listener {
             }
          }
 
-         if (i != null && e.getInventory().getTitle().equalsIgnoreCase("Kit primário [2]") && i.getTypeId() != 0) {
+         if (i != null && e.getInventory().getTitle().equals(MenusAPI.getInstance().getTitle("kit_selector_2")) && i.getTypeId() != 0) {
             e.setCancelled(true);
             if (!this.handle(p, i, "Timelord") && !this.handle(p, i, "Hulk") && !this.handle(p, i, "Jackhammer") && !this.handle(p, i, "Kangaroo") && !this.handle(p, i, "Urgal") && !this.handle(p, i, "Vacuum") && !this.handle(p, i, "Viking") && !this.handle(p, i, "Viper") && !this.handle(p, i, "Worm") && !this.handle(p, i, "Weakhand")) {
                this.handle(p, i, "Ajnin");
@@ -255,7 +261,8 @@ public class InventoryKit implements Listener {
          }
 
          String displayName = item.getItemMeta().getDisplayName();
-         if (displayName.equalsIgnoreCase("§aSelecionar kit 1") || displayName.equalsIgnoreCase("§aSelecionar kit")) {
+         String kit1Display = HotbarManager.getInstance().getDisplayNameForAction(StateEnum.STARTING, "open_kit1");
+         if (kit1Display != null && displayName.equals(kit1Display)) {
             this.kitSelector1(p);
             return;
          }

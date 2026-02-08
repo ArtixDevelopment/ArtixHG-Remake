@@ -25,12 +25,6 @@ Thumbs.db
 *.swo
 *~
 
-# Gradle
-.gradle/
-build/
-gradle-app.setting
-!gradle-wrapper.jar
-
 # Logs
 *.log
 

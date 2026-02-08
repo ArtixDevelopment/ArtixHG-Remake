@@ -12,6 +12,7 @@ import java.util.Random;
 import artix.artixhg.api.KitAPI;
 import artix.artixhg.api.PlayerAPI;
 import artix.artixhg.api.StatsAPI;
+import artix.artixhg.events.ArtixHGPlayerWinEvent;
 import artix.artixhg.jnbt.DataException;
 import artix.artixhg.principal.Main;
 import artix.artixhg.principal.StateEnum;
@@ -174,6 +175,8 @@ public class Manager {
       Countdown.getCountDown().cancel();
       Countdown.getCountDown().gameTimer();
       artix.artixhg.manager.WorldBorderManager.getInstance().startBorderShrink();
+      int inGameCount = artix.artixhg.api.PlayerAPI.getInstance().getPlayers().length;
+      artix.artixhg.integration.DiscordIntegration.getInstance().onGameStart(inGameCount);
       
       // Iniciar rastreamento de jogo para todos os jogadores
       for (Player player : Bukkit.getOnlinePlayers()) {
@@ -182,6 +185,9 @@ public class Manager {
              !player.hasPermission(artix.artixhg.utils.Permission.getInstance().SPECT)) {
             artix.artixhg.api.AdvancedStatsAPI.getInstance().startGameTracking(player);
          }
+      }
+      if (Main.getPlugin().getConfig().getBoolean("events.random-events-enabled", true)) {
+         artix.artixhg.manager.EventManager.getInstance().startRandomEventScheduler();
       }
    }
 
@@ -203,6 +209,39 @@ public class Manager {
       artix.artixhg.manager.BountyManager.getInstance().clearAllBounties();
       
       Main.state = StateEnum.END;
+
+      artix.artixhg.manager.LobbyManager lobbyMgr = artix.artixhg.manager.LobbyManager.getInstance();
+      int returnSec = lobbyMgr.getReturnAfterEndSeconds();
+      if (lobbyMgr.isEnabled() && returnSec > 0) {
+         Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> goToLobby(), returnSec * 20L);
+      }
+   }
+
+   /**
+    * Volta todos ao lobby e limpa estado da partida (quando lobby está ativo).
+    */
+   public void goToLobby() {
+      if (Main.state != StateEnum.END && Main.state != StateEnum.LOBBY) return;
+      artix.artixhg.manager.LobbyManager lobbyMgr = artix.artixhg.manager.LobbyManager.getInstance();
+      if (!lobbyMgr.isEnabled()) return;
+
+      Main.state = StateEnum.LOBBY;
+      lobbyMgr.clearAll();
+      org.bukkit.Location lobbySpawn = lobbyMgr.getLobbySpawn();
+
+      for (Player p : Bukkit.getOnlinePlayers()) {
+         if (p == null || !p.isOnline()) continue;
+         if (artix.artixhg.api.PlayerAPI.getInstance().hasPlayer(p)) {
+            artix.artixhg.api.PlayerAPI.getInstance().removePlayer(p);
+         }
+         if (lobbySpawn != null) p.teleport(lobbySpawn);
+         p.getInventory().clear();
+         p.getInventory().setArmorContents(null);
+         HotbarManager.getInstance().applyHotbar(p, StateEnum.LOBBY);
+         artix.artixhg.scoreboard.Scoreboarding.getInstance().setScoreboard(p);
+         p.updateInventory();
+      }
+      Bukkit.broadcastMessage("§eTodos foram enviados ao lobby. Use §b/hg join <sala> §epara entrar numa partida!");
    }
 
    public synchronized void checkWin() {
@@ -226,8 +265,25 @@ public class Manager {
          if (winner == null || !winner.isOnline()) {
             return;
          }
+         String arenaName = artix.artixhg.manager.ArenaManager.getInstance().getCurrentArena();
+         if (arenaName == null) arenaName = "default";
          giveWinRewards(winner);
          StatsAPI.getInstance().addWins(winner, 1);
+         
+         long gameDuration = artix.artixhg.utils.Countdown.getCountDown() != null ? artix.artixhg.utils.Countdown.getCountDown().getGameTime() : 0;
+         Bukkit.getPluginManager().callEvent(new ArtixHGPlayerWinEvent(winner, allPlayers, arenaName, gameDuration));
+         artix.artixhg.integration.DiscordIntegration.getInstance().onPlayerWin(winner.getName(), StatsAPI.getInstance().getKills(winner), gameDuration);
+         
+         if (artix.artixhg.manager.MatchmakingManager.getInstance().isEnabled()) {
+            int winnerKills = StatsAPI.getInstance().getKills(winner);
+            artix.artixhg.manager.MatchmakingManager.getInstance().updateMMR(winner, true, winnerKills, 0);
+            for (Player loser : allPlayers) {
+               if (loser != null && !loser.equals(winner)) {
+                  int loserKills = StatsAPI.getInstance().getKills(loser);
+                  artix.artixhg.manager.MatchmakingManager.getInstance().updateMMR(loser, false, loserKills, 1);
+               }
+            }
+         }
          
          // Estatísticas avançadas
          artix.artixhg.api.AdvancedStatsAPI.getInstance().endGameTracking(winner, true);
@@ -235,9 +291,7 @@ public class Manager {
          if (kitWinner != null && !kitWinner.equals("Nenhum")) {
             artix.artixhg.api.AdvancedStatsAPI.getInstance().addWinWithKit(winner, kitWinner);
          }
-         String arenaName = artix.artixhg.manager.ArenaManager.getInstance().getCurrentArena();
-         if (arenaName == null) arenaName = "default";
-         if (arenaName != null && !arenaName.equals("default")) {
+         if (!arenaName.equals("default")) {
             artix.artixhg.api.AdvancedStatsAPI.getInstance().addWinInArena(winner, arenaName);
          }
          
@@ -248,7 +302,6 @@ public class Manager {
             playerNames.add(p.getName());
          }
          
-         long gameDuration = artix.artixhg.utils.Countdown.getCountDown().getGameTime();
          int totalKills = 0;
          for (Player p : allPlayers) {
             totalKills += StatsAPI.getInstance().getKills(p);
@@ -257,9 +310,17 @@ public class Manager {
          artix.artixhg.manager.GameHistoryManager.getInstance().saveGame(
             arenaName, winner.getName(), playerNames, gameDuration, totalKills
          );
-         
+         if (artix.artixhg.manager.ActionLogManager.getInstance().isEnabled()) {
+            artix.artixhg.manager.ActionLogManager.getInstance().logWin(winner, arenaName, (int)(gameDuration / 1000));
+         }
          giveParticipationRewards(allPlayers, winner);
-         
+         if (artix.artixhg.manager.BattlePassManager.getInstance().isEnabled()) {
+            for (Player p : allPlayers) {
+               if (p != null && p.isOnline()) {
+                  artix.artixhg.manager.BattlePassManager.getInstance().onGameEnd(p, p.equals(winner), StatsAPI.getInstance().getKills(p));
+               }
+            }
+         }
          Bukkit.broadcastMessage("§a§l" + winner.getName() + " §a§lGANHOU A PARTIDA!");
          endTimer();
       } else if (alivePlayers.size() == 0) {
@@ -282,6 +343,13 @@ public class Manager {
          );
          
          giveParticipationRewards(allPlayers, null);
+         if (artix.artixhg.manager.BattlePassManager.getInstance().isEnabled()) {
+            for (Player p : allPlayers) {
+               if (p != null && p.isOnline()) {
+                  artix.artixhg.manager.BattlePassManager.getInstance().onGameEnd(p, false, StatsAPI.getInstance().getKills(p));
+               }
+            }
+         }
          endTimer();
       }
    }
@@ -446,30 +514,31 @@ public class Manager {
       p.setAllowFlight(false);
       
       if (Main.state == StateEnum.STARTING) {
-         ItemStack kit1Chest = new ItemStack(Material.CHEST);
-         ItemMeta kit1Meta = kit1Chest.getItemMeta();
-         kit1Meta.setDisplayName("§aSelecionar kit");
-         kit1Chest.setItemMeta(kit1Meta);
-         p.getInventory().setItem(0, kit1Chest);
-         
-         if (Main.getPlugin().duoKit() && Main.getPlugin().kit2) {
-            ItemStack kit2EnderChest = new ItemStack(Material.ENDER_CHEST);
-            ItemMeta kit2Meta = kit2EnderChest.getItemMeta();
-            kit2Meta.setDisplayName("§aSelecionar Kit 2");
-            kit2EnderChest.setItemMeta(kit2Meta);
-            p.getInventory().setItem(1, kit2EnderChest);
-         }
+         HotbarManager.getInstance().applyHotbar(p, StateEnum.STARTING);
       } else if (Main.state == StateEnum.GAME || Main.state == StateEnum.INVINCIBILITY) {
          if (!p.getInventory().contains(Material.COMPASS)) {
             p.getInventory().clear();
             p.getInventory().setArmorContents(null);
          }
-         
-         ItemStack compass = new ItemStack(Material.COMPASS);
-         ItemMeta compassMeta = compass.getItemMeta();
-         compassMeta.setDisplayName("§aBússola");
-         compass.setItemMeta(compassMeta);
-         p.getInventory().setItem(0, compass);
+         HotbarManager.getInstance().applyHotbar(p, Main.state);
+      }
+
+      artix.artixhg.manager.GameModeManager gmm = artix.artixhg.manager.GameModeManager.getInstance();
+      if (gmm != null && !gmm.areKitsEnabled()) {
+         KitAPI.getInstance().setKit(p, "Nenhum");
+         KitAPI.getInstance().setKit2(p, "Nenhum");
+      } else if (gmm != null && gmm.shouldUseRandomKits()) {
+         java.util.List<String> names = getRandomKitNames();
+         if (!names.isEmpty()) {
+            String k1 = names.get(new java.util.Random().nextInt(names.size()));
+            KitAPI.getInstance().setKit(p, k1);
+            if (Main.getPlugin().duoKit()) {
+               String k2 = names.get(new java.util.Random().nextInt(names.size()));
+               KitAPI.getInstance().setKit2(p, k2);
+            } else {
+               KitAPI.getInstance().setKit2(p, "Nenhum");
+            }
+         }
       }
 
       giveKitItems(p, false);
@@ -479,6 +548,12 @@ public class Manager {
       }
 
       p.updateInventory();
+   }
+
+   private java.util.List<String> getRandomKitNames() {
+      java.util.List<String> list = Main.getPlugin().getConfig().getStringList("game-modes.random-kit-names");
+      if (list != null && !list.isEmpty()) return list;
+      return java.util.Arrays.asList("Fireman", "Fisherman", "Flash", "Blink", "Grappler", "Launcher", "Lumberjack", "Endermage", "Phantom", "Kangaroo", "Gladiator", "Specialist", "Archer", "Miner", "Demoman", "Timelord", "Thor", "Monk", "Vacuum");
    }
 
    private void giveKitItems(Player p, boolean isKit2) {
@@ -842,12 +917,15 @@ public class Manager {
       String rankWithPosition = getRankWithPosition(player);
       String rankPosition = GlobalRankingManager.getInstance().getFormattedPosition(player);
       
+      String cosmeticTitle = artix.artixhg.manager.CosmeticManager.getInstance().getTitle(player);
       return message
          .replace("{rank}", rankWithPosition) // Por padrão, usa rank com posição
          .replace("{rank_symbol}", rankSymbol)
          .replace("{rank_name}", rankName)
          .replace("{rank_position}", rankPosition)
          .replace("{rank_with_position}", rankWithPosition)
+         .replace("{title}", cosmeticTitle)
+         .replace("{cosmetic_title}", cosmeticTitle)
          .replace("{player}", player.getName())
          .replace("{displayname}", player.getDisplayName());
    }
@@ -885,9 +963,7 @@ public class Manager {
       player.setHealth(20.0D);
       player.setAllowFlight(true);
       
-      artix.artixhg.api.MessagesAPI messages = artix.artixhg.api.MessagesAPI.getInstance();
-      String displayName = messages.getMessage("spectator.players-menu", false);
-      player.getInventory().setItem(0, itemKit(Material.CHEST, displayName));
+      HotbarManager.getInstance().applySpectatorHotbar(player);
       player.updateInventory();
       
       for (Player all : Bukkit.getOnlinePlayers()) {

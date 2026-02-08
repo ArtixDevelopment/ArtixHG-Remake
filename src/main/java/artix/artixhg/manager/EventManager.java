@@ -3,6 +3,7 @@ package artix.artixhg.manager;
 import artix.artixhg.principal.Main;
 import artix.artixhg.principal.StateEnum;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
@@ -16,6 +17,7 @@ public class EventManager {
     private static EventManager instance = new EventManager();
     private Map<String, BukkitTask> activeEvents = new HashMap<>();
     private Map<String, Long> eventEndTimes = new HashMap<>();
+    private BukkitTask randomEventSchedulerTask = null;
     
     public static EventManager getInstance() {
         return instance;
@@ -29,7 +31,12 @@ public class EventManager {
         STRENGTH("Força"),
         SUDDEN_DEATH("Morte Súbita"),
         DUPLICATION("Duplicação"),
-        FORCED_PVP("PvP Forçado");
+        FORCED_PVP("PvP Forçado"),
+        INVINCIBILITY_30S("Invencibilidade 30s"),
+        REVEAL_FEAST("Revelar Feast"),
+        STORM("Tempestade"),
+        NO_HUNGER_1MIN("Fome Zero 1min"),
+        HUNT_LEADER("Caça ao Líder");
         
         private final String displayName;
         
@@ -92,6 +99,21 @@ public class EventManager {
             case FORCED_PVP:
                 task = startForcedPvPEvent(duration);
                 break;
+            case INVINCIBILITY_30S:
+                task = startInvicibility30sEvent(duration);
+                break;
+            case REVEAL_FEAST:
+                task = startRevealFeastEvent(duration);
+                break;
+            case STORM:
+                task = startStormEvent(duration);
+                break;
+            case NO_HUNGER_1MIN:
+                task = startNoHungerEvent(duration);
+                break;
+            case HUNT_LEADER:
+                task = startHuntLeaderEvent(duration);
+                break;
         }
         
         if (task != null) {
@@ -127,6 +149,35 @@ public class EventManager {
     public void stopAllEvents() {
         for (EventType type : EventType.values()) {
             stopEvent(type);
+        }
+        stopRandomEventScheduler();
+    }
+    
+    /** Inicia o scheduler de eventos aleatórios durante a partida (a cada X minutos). */
+    public void startRandomEventScheduler() {
+        stopRandomEventScheduler();
+        int intervalSeconds = Main.getPlugin().getConfig().getInt("events.random-interval-seconds", 180);
+        if (intervalSeconds <= 0) return;
+        randomEventSchedulerTask = new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (Main.state != StateEnum.GAME) {
+                    this.cancel();
+                    return;
+                }
+                EventType[] types = EventType.values();
+                EventType chosen = types[new java.util.Random().nextInt(types.length)];
+                int duration = Main.getPlugin().getConfig().getInt("events." + chosen.name().toLowerCase() + ".duration", 30);
+                if (duration <= 0) duration = 30;
+                startEvent(chosen, duration);
+            }
+        }.runTaskTimer(Main.getPlugin(), intervalSeconds * 20L, intervalSeconds * 20L);
+    }
+    
+    public void stopRandomEventScheduler() {
+        if (randomEventSchedulerTask != null) {
+            try { randomEventSchedulerTask.cancel(); } catch (Exception e) { }
+            randomEventSchedulerTask = null;
         }
     }
     
@@ -342,9 +393,133 @@ public class EventManager {
             case SUDDEN_DEATH:
             case DUPLICATION:
             case FORCED_PVP:
-                // Esses eventos não têm efeitos de poção para remover
+            case REVEAL_FEAST:
+            case NO_HUNGER_1MIN:
+            case HUNT_LEADER:
+                break;
+            case INVINCIBILITY_30S:
+                for (Player player : players) {
+                    if (player != null && player.isOnline()) {
+                        player.removePotionEffect(org.bukkit.potion.PotionEffectType.DAMAGE_RESISTANCE);
+                    }
+                }
+                break;
+            case STORM:
+                org.bukkit.World w = Bukkit.getWorlds().isEmpty() ? null : Bukkit.getWorlds().get(0);
+                if (w != null) {
+                    w.setStorm(false);
+                }
                 break;
         }
+    }
+    
+    private BukkitTask startInvicibility30sEvent(int duration) {
+        return new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (Main.state != StateEnum.GAME) {
+                    this.cancel();
+                    return;
+                }
+                for (Player player : getAlivePlayers()) {
+                    if (player != null && player.isOnline() && !player.isDead()) {
+                        player.addPotionEffect(new org.bukkit.potion.PotionEffect(
+                            org.bukkit.potion.PotionEffectType.DAMAGE_RESISTANCE, duration * 20, 4, true, false));
+                    }
+                }
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 40L);
+    }
+    
+    private BukkitTask startRevealFeastEvent(int duration) {
+        return new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (Main.state != StateEnum.GAME) {
+                    this.cancel();
+                    return;
+                }
+                Location feastLoc = FeastManager.getInstance().feast;
+                if (feastLoc != null) {
+                    int x = (int) feastLoc.getX();
+                    int z = (int) feastLoc.getZ();
+                    Bukkit.broadcastMessage(org.bukkit.ChatColor.translateAlternateColorCodes('&', 
+                        "&e&lFEAST revelado! &fCoordenadas: &bX " + x + " &f| &bZ " + z));
+                }
+            }
+        }.runTask(Main.getPlugin());
+    }
+    
+    private BukkitTask startStormEvent(int duration) {
+        org.bukkit.World world = Bukkit.getWorlds().isEmpty() ? null : Bukkit.getWorlds().get(0);
+        if (world != null) {
+            world.setStorm(true);
+        }
+        return new BukkitRunnable() {
+            int ticks = 0;
+            @Override
+            public void run() {
+                if (Main.state != StateEnum.GAME || ticks >= duration * 20) {
+                    if (world != null) world.setStorm(false);
+                    this.cancel();
+                    return;
+                }
+                ticks++;
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L);
+    }
+    
+    private BukkitTask startNoHungerEvent(int duration) {
+        return new BukkitRunnable() {
+            int ticks = 0;
+            @Override
+            public void run() {
+                if (Main.state != StateEnum.GAME) {
+                    this.cancel();
+                    return;
+                }
+                if (ticks >= duration * 20) {
+                    this.cancel();
+                    return;
+                }
+                for (Player player : getAlivePlayers()) {
+                    if (player != null && player.isOnline() && !player.isDead()) {
+                        player.setFoodLevel(20);
+                        player.setSaturation(20f);
+                    }
+                }
+                ticks++;
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 20L);
+    }
+    
+    private BukkitTask startHuntLeaderEvent(int duration) {
+        return new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (Main.state != StateEnum.GAME) {
+                    this.cancel();
+                    return;
+                }
+                Player leader = null;
+                int maxKills = -1;
+                for (Player p : getAlivePlayers()) {
+                    if (p == null || !p.isOnline()) continue;
+                    int k = artix.artixhg.api.StatsAPI.getInstance().getKills(p);
+                    if (k > maxKills) {
+                        maxKills = k;
+                        leader = p;
+                    }
+                }
+                if (leader != null && leader.isOnline()) {
+                    org.bukkit.Location loc = leader.getLocation();
+                    int x = (int) loc.getX();
+                    int z = (int) loc.getZ();
+                    Bukkit.broadcastMessage(org.bukkit.ChatColor.translateAlternateColorCodes('&', 
+                        "&c&lCAÇA AO LÍDER: &e" + leader.getName() + " &festá em &bX " + x + " &f| &bZ " + z));
+                }
+            }
+        }.runTask(Main.getPlugin());
     }
     
     private List<Player> getAlivePlayers() {

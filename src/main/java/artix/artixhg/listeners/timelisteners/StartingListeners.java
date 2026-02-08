@@ -63,6 +63,16 @@ public class StartingListeners implements Listener {
    protected void onPlayerJoin(PlayerJoinEvent e) {
       Player p = e.getPlayer();
       e.setJoinMessage("§a" + p.getName() + " entrou na partida!");
+      if (Main.state == StateEnum.LOBBY && artix.artixhg.manager.LobbyManager.getInstance().isEnabled()) {
+         org.bukkit.Location lobbySpawn = artix.artixhg.manager.LobbyManager.getInstance().getLobbySpawn();
+         if (lobbySpawn != null) p.teleport(lobbySpawn);
+         p.getInventory().clear();
+         p.getInventory().setArmorContents(null);
+         artix.artixhg.manager.HotbarManager.getInstance().applyHotbar(p, StateEnum.LOBBY);
+         artix.artixhg.scoreboard.Scoreboarding.getInstance().setScoreboard(p);
+         p.updateInventory();
+         return;
+      }
       if (Main.state == StateEnum.STARTING) {
          for (PotionEffect effect : p.getActivePotionEffects()) {
             p.removePotionEffect(effect.getType());
@@ -137,20 +147,7 @@ public class StartingListeners implements Listener {
          Manager.getInstance().updatePlayerSuffix(p);
 
          p.getInventory().clear();
-         ItemStack kit1Chest = new ItemStack(Material.CHEST);
-         org.bukkit.inventory.meta.ItemMeta kit1Meta = kit1Chest.getItemMeta();
-         kit1Meta.setDisplayName("§aSelecionar kit");
-         kit1Chest.setItemMeta(kit1Meta);
-         p.getInventory().setItem(0, kit1Chest);
-         
-         if (Main.getPlugin().duoKit() && Main.getPlugin().kit2) {
-            ItemStack kit2EnderChest = new ItemStack(Material.ENDER_CHEST);
-            org.bukkit.inventory.meta.ItemMeta kit2Meta = kit2EnderChest.getItemMeta();
-            kit2Meta.setDisplayName("§aSelecionar Kit 2");
-            kit2EnderChest.setItemMeta(kit2Meta);
-            p.getInventory().setItem(1, kit2EnderChest);
-         }
-         
+         artix.artixhg.manager.HotbarManager.getInstance().applyHotbar(p, StateEnum.STARTING);
          p.updateInventory();
       }
 
@@ -270,7 +267,7 @@ public class StartingListeners implements Listener {
    protected void onClickInventory(InventoryClickEvent e) {
       if (e.getWhoClicked() instanceof Player) {
          ItemStack i = e.getCurrentItem();
-         if (i != null && e.getInventory().getTitle().equals("§cStatus")) {
+         if (i != null && e.getInventory().getTitle().equals(artix.artixhg.api.MenusAPI.getInstance().getTitle("stats"))) {
             e.setCancelled(true);
          }
 

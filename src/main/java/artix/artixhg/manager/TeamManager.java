@@ -90,6 +90,36 @@ public class TeamManager {
         return enabled;
     }
     
+    /**
+     * Cria times a partir de uma lista (ex.: fila dupla/trio/quarteto).
+     * teamSize 1 = não habilita times; 2+ = divide jogadores em grupos de N.
+     */
+    public void createTeamsFromList(List<Player> players, int teamSize) {
+        clearAllTeams();
+        if (players == null || players.isEmpty() || teamSize <= 1) {
+            setEnabled(false);
+            return;
+        }
+        setEnabled(true);
+        for (int i = 0; i < players.size(); i += teamSize) {
+            int end = Math.min(i + teamSize, players.size());
+            List<Player> group = players.subList(i, end);
+            if (group.isEmpty()) continue;
+            Player leader = group.get(0);
+            String teamId = UUID.randomUUID().toString().substring(0, 8);
+            Team team = new Team(teamId, leader.getUniqueId());
+            teams.put(teamId, team);
+            playerTeams.put(leader.getUniqueId(), team);
+            for (int j = 1; j < group.size(); j++) {
+                Player member = group.get(j);
+                if (member != null && !leader.getUniqueId().equals(member.getUniqueId())) {
+                    team.addMember(member.getUniqueId());
+                    playerTeams.put(member.getUniqueId(), team);
+                }
+            }
+        }
+    }
+
     public Team createTeam(Player leader, Player member) {
         if (!enabled || Main.state != StateEnum.STARTING) {
             return null;

@@ -1,0 +1,127 @@
+# NPCs apenas para seleção de modo de jogo (solo, dupla, trio, etc.)
+# Aparecem só no LOBBY quando npc.enabled=true e lobby.enabled=true.
+# Use /hgadmin npc set <id> no lobby para definir a posição de cada NPC.
+# Estilo do holograma acima de cada NPC:
+#   - Linha 1: hologram_title (ex.: "&b&lSolo")
+#   - Linha 2: "&eX jogando" (gerado automaticamente)
+# right_click_command: use "mode <id>" para o jogador entrar na fila daquele modo.
+
+enabled: false
+
+npcs:
+  - id: "solo"
+    world: "world"
+    x: 0.5
+    y: 100.0
+    z: 0.5
+    yaw: 0
+    pitch: 0
+    display_name: "&aSolo"
+    hologram_title: "&b&lSolo"
+    entity_type: PLAYER
+    right_click_command: "mode solo"
+    skin_owner: "Notch"
+
+  - id: "dupla"
+    world: "world"
+    x: 2.5
+    y: 100.0
+    z: 0.5
+    yaw: 90
+    pitch: 0
+    display_name: "&bDupla"
+    hologram_title: "&b&lDupla"
+    entity_type: PLAYER
+    right_click_command: "mode dupla"
+    skin_owner: "jeb_"
+
+  - id: "trio"
+    world: "world"
+    x: 4.5
+    y: 100.0
+    z: 0.5
+    yaw: 90
+    pitch: 0
+    display_name: "&eTrio"
+    hologram_title: "&e&lTrio"
+    entity_type: PLAYER
+    right_click_command: "mode trio"
+    skin_owner: "MHF_Question"
+
+  - id: "quarteto"
+    world: "world"
+    x: 6.5
+    y: 100.0
+    z: 0.5
+    yaw: 90
+    pitch: 0
+    display_name: "&6Quarteto"
+    hologram_title: "&6&lQuarteto"
+    entity_type: PLAYER
+    right_click_command: "mode quarteto"
+    skin_owner: "MHF_Question"
+
+  - id: "evento"
+    world: "world"
+    x: 8.5
+    y: 100.0
+    z: 0.5
+    yaw: 90
+    pitch: 0
+    display_name: "&dEvento"
+    hologram_title: "&d&lEvento"
+    entity_type: PLAYER
+    right_click_command: "mode evento"
+    skin_owner: "MHF_Question"
+
+  - id: "torneio"
+    world: "world"
+    x: 10.5
+    y: 100.0
+    z: 0.5
+    yaw: 90
+    pitch: 0
+    display_name: "&cTorneio"
+    hologram_title: "&c&lTorneio"
+    entity_type: PLAYER
+    right_click_command: "mode torneio"
+    skin_owner: "MHF_Question"
+
+  - id: "copa"
+    world: "world"
+    x: 12.5
+    y: 100.0
+    z: 0.5
+    yaw: 90
+    pitch: 0
+    display_name: "&5Copa"
+    hologram_title: "&5&lCopa"
+    entity_type: PLAYER
+    right_click_command: "mode copa"
+    skin_owner: "MHF_Question"
+
+  - id: "cup"
+    world: "world"
+    x: 14.5
+    y: 100.0
+    z: 0.5
+    yaw: 90
+    pitch: 0
+    display_name: "&3Cup"
+    hologram_title: "&3&lCup"
+    entity_type: PLAYER
+    right_click_command: "mode cup"
+    skin_owner: "MHF_Question"
+
+  - id: "quarterquell"
+    world: "world"
+    x: 16.5
+    y: 100.0
+    z: 0.5
+    yaw: 90
+    pitch: 0
+    display_name: "&bQuarter-Quell"
+    hologram_title: "&b&lQuarter-Quell"
+    entity_type: PLAYER
+    right_click_command: "mode quarterquell"
+    skin_owner: "MHF_Question"

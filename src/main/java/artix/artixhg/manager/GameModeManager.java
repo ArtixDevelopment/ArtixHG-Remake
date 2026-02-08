@@ -156,5 +156,30 @@ public class GameModeManager {
         GameModeConfig config = getCurrentModeConfig();
         return config == null || config.isKitsEnabled();
     }
+
+    /** Define o modo a partir do id da fila (ex.: solo, dupla, evento). */
+    public void setCurrentModeByQueueId(String queueId) {
+        if (queueId == null) {
+            currentMode = GameModeType.NORMAL;
+            return;
+        }
+        String id = queueId.toLowerCase();
+        if ("solo".equals(id)) {
+            currentMode = GameModeType.SOLO;
+        } else if ("random_kit".equals(id) || "random".equals(id)) {
+            currentMode = GameModeType.RANDOM_KIT;
+        } else if ("evento".equals(id) || "torneio".equals(id) || "copa".equals(id) || "cup".equals(id) || "quarterquell".equals(id)) {
+            currentMode = GameModeType.BLITZ;
+        } else if ("quarteto".equals(id) || "mega".equals(id)) {
+            currentMode = GameModeType.MEGA;
+        } else {
+            currentMode = GameModeType.NORMAL;
+        }
+    }
+
+    /** Reseta para modo normal (chamar ao iniciar partida sem fila por modo). */
+    public void resetToNormal() {
+        currentMode = GameModeType.NORMAL;
+    }
 }
 

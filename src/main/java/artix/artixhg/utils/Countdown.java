@@ -3,6 +3,7 @@ package artix.artixhg.utils;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Random;
+import artix.artixhg.events.ArtixHGGameStartEvent;
 import artix.artixhg.manager.FeastManager;
 import artix.artixhg.manager.Manager;
 import artix.artixhg.principal.Main;
@@ -26,6 +27,7 @@ public class Countdown {
    private static int tempo;
    private static int temporestart;
    private static long gameStartTime = 0;
+   private static int gameTimerSecondCount = 0;
 
    public static Countdown getCountDown() {
       return c;
@@ -34,8 +36,9 @@ public class Countdown {
    public void startingTimer() {
       Main.state = StateEnum.STARTING;
       this.cancel();
-      tempo = 300;
-      temporestart = 180;
+      artix.artixhg.manager.GameModeManager.GameModeConfig modeConfig = artix.artixhg.manager.GameModeManager.getInstance().getCurrentModeConfig();
+      tempo = (modeConfig != null ? modeConfig.getStartingTime() : 300);
+      temporestart = Math.max(60, tempo / 2);
       task = (new BukkitRunnable() {
          public void run() {
             // Update all online players
@@ -81,20 +84,7 @@ public class Countdown {
                      Player players = var4[var2];
                      if (players.getInventory().contains(Material.COMPASS)) {
                         players.getInventory().clear();
-                        ItemStack kit1Chest = new ItemStack(Material.CHEST);
-                        org.bukkit.inventory.meta.ItemMeta kit1Meta = kit1Chest.getItemMeta();
-                        kit1Meta.setDisplayName("§aSelecionar kit");
-                        kit1Chest.setItemMeta(kit1Meta);
-                        players.getInventory().setItem(0, kit1Chest);
-                        
-                        if (Main.getPlugin().duoKit() && Main.getPlugin().kit2) {
-                           ItemStack kit2EnderChest = new ItemStack(Material.ENDER_CHEST);
-                           org.bukkit.inventory.meta.ItemMeta kit2Meta = kit2EnderChest.getItemMeta();
-                           kit2Meta.setDisplayName("§aSelecionar Kit 2");
-                           kit2EnderChest.setItemMeta(kit2Meta);
-                           players.getInventory().setItem(1, kit2EnderChest);
-                        }
-                        
+                        artix.artixhg.manager.HotbarManager.getInstance().applyHotbar(players, artix.artixhg.principal.StateEnum.STARTING);
                         players.updateInventory();
                         Countdown.this.sound(players, Sound.BURP);
                      }
@@ -124,7 +114,8 @@ public class Countdown {
    public void invincibilityTimer() {
       Main.state = StateEnum.INVINCIBILITY;
       this.cancel();
-      tempo = 120;
+      artix.artixhg.manager.GameModeManager.GameModeConfig modeConfig = artix.artixhg.manager.GameModeManager.getInstance().getCurrentModeConfig();
+      tempo = (modeConfig != null ? modeConfig.getInvincibilityTime() : 120);
       task = (new BukkitRunnable() {
          public void run() {
             Player[] var4 = Bukkit.getOnlinePlayers().toArray(new Player[0]);
@@ -192,6 +183,15 @@ public class Countdown {
       tempo = 0;
       Manager.getInstance().checkWin();
       
+      java.util.List<Player> inGame = new ArrayList<>();
+      for (Player p : Bukkit.getOnlinePlayers()) {
+         if (p != null && artix.artixhg.api.PlayerAPI.getInstance().hasPlayer(p)) {
+            inGame.add(p);
+         }
+      }
+      String arenaName = artix.artixhg.manager.ArenaManager.getInstance().getCurrentArena();
+      Bukkit.getPluginManager().callEvent(new ArtixHGGameStartEvent(inGame, arenaName));
+      
       for (Player player : org.bukkit.Bukkit.getOnlinePlayers()) {
          if (player != null && player.isOnline() && artix.artixhg.api.PlayerAPI.getInstance().hasPlayer(player)) {
             Manager.getInstance().checkKit(player);
@@ -199,17 +199,22 @@ public class Countdown {
       }
       task = (new BukkitRunnable() {
          public void run() {
-            Player[] var4 = Bukkit.getOnlinePlayers().toArray(new Player[0]);
-            int y = var4.length;
-
-            for(int z = 0; z < y; ++z) {
-               Player players = var4[z];
-               if (players != null) {
-                  Scoreboarding.getInstance().setScoreboard(players);
+            gameTimerSecondCount++;
+            int scoreboardInterval = Main.getPlugin().getConfig().getInt("performance.scoreboard-update-interval", 1);
+            if (scoreboardInterval < 1) scoreboardInterval = 1;
+            if (gameTimerSecondCount % scoreboardInterval == 0) {
+               Player[] var4 = Bukkit.getOnlinePlayers().toArray(new Player[0]);
+               int y = var4.length;
+               for (int z = 0; z < y; ++z) {
+                  Player players = var4[z];
+                  if (players != null) {
+                     Scoreboarding.getInstance().setScoreboard(players);
+                  }
                }
             }
 
-            if (Countdown.tempo % 300 == 0 && Countdown.tempo > 299) {
+            int minifeastInterval = Main.getPlugin().getConfig().getInt("timers.game.minifeast-interval", 300);
+            if (minifeastInterval > 0 && Countdown.tempo % minifeastInterval == 0 && Countdown.tempo > (minifeastInterval - 1)) {
                FeastManager.getInstance().createMinifeast();
             }
 
@@ -248,34 +253,41 @@ public class Countdown {
                   double yx = config.getDouble("final-arena.location.y", 80.0);
                   double zx = config.getDouble("final-arena.location.z", 0.0);
                   String schematicName = config.getString("final-arena.schematic", "arenagrande.schematic");
-                  
                   World world = Bukkit.getWorld(worldName);
-                  if (world == null) {
-                     java.util.List<World> worlds = Bukkit.getWorlds();
-                     if (worlds != null && !worlds.isEmpty()) {
-                        world = worlds.get(0);
+                  if (world == null && Bukkit.getWorlds() != null && !Bukkit.getWorlds().isEmpty()) {
+                     world = Bukkit.getWorlds().get(0);
+                  }
+                  artix.artixhg.manager.ArenaManager.Arena currentArena = artix.artixhg.manager.ArenaManager.getInstance().getCurrentArenaObject();
+                  if (currentArena != null && currentArena.getFinalSchematic() != null && !currentArena.getFinalSchematic().isEmpty()) {
+                     schematicName = currentArena.getFinalSchematic().endsWith(".schematic") ? currentArena.getFinalSchematic() : currentArena.getFinalSchematic() + ".schematic";
+                     if (currentArena.getFinalArenaLocation() != null && currentArena.getFinalArenaLocation().getWorld() != null) {
+                        world = currentArena.getFinalArenaLocation().getWorld();
+                        xx = currentArena.getFinalArenaLocation().getX();
+                        yx = currentArena.getFinalArenaLocation().getY();
+                        zx = currentArena.getFinalArenaLocation().getZ();
                      }
                   }
-                  
-                  Location locationx = new Location(world, xx, yx, zx);
-                  ArrayList arenagrande = new ArrayList();
-
-                  try {
-                     Main plugin = Main.getPlugin();
-                     if (plugin != null) {
-                        Schematic schematic = Schematic.getInstance().carregarSchematics(new File(plugin.getDataFolder(), "schematics/" + schematicName));
-                        Schematic.getInstance().generateSchematic(world, locationx, schematic, arenagrande);
-                        Player[] var13 = Bukkit.getOnlinePlayers().toArray(new Player[0]);
-                        int var12 = var13.length;
-
-                        for(int var11 = 0; var11 < var12; ++var11) {
-                           Player all = var13[var11];
-                           Location location2 = new Location(world, xx, yx + 2.0D, zx);
-                           all.teleport(location2);
+                  if (world == null) {
+                     java.util.List<World> worlds = Bukkit.getWorlds();
+                     if (worlds != null && !worlds.isEmpty()) world = worlds.get(0);
+                  }
+                  if (world != null) {
+                     Location locationx = new Location(world, xx, yx, zx);
+                     ArrayList arenagrande = new ArrayList();
+                     try {
+                        Main plugin = Main.getPlugin();
+                        if (plugin != null) {
+                           Schematic schematic = Schematic.getInstance().carregarSchematics(new File(plugin.getDataFolder(), "schematics/" + schematicName));
+                           Schematic.getInstance().generateSchematic(world, locationx, schematic, arenagrande);
+                           for (Player all : Bukkit.getOnlinePlayers()) {
+                              if (all != null && all.isOnline()) {
+                                 all.teleport(new Location(world, xx, yx + 2.0D, zx));
+                              }
+                           }
                         }
+                     } catch (Exception var15) {
+                        Main.getPlugin().getLogger().warning("Erro ao gerar arena final: " + var15.getMessage());
                      }
-                  } catch (Exception var15) {
-                     Main.getPlugin().getLogger().warning("Erro ao gerar arena final: " + var15.getMessage());
                   }
                }
             }
